@@ -1,0 +1,67 @@
+import { assignChannel, addFolder, getStorageData } from '../storage';
+import { getCollapsedFolderIds, setFolderCollapsed } from '../storage/ui-state';
+import { groupChannels } from './grouping';
+import { debounce } from './debounce';
+import { scanSidebar, SELECTORS } from './sidebar-scanner';
+import { createFoldersContainer, hideNativeList, renderGroups } from './sidebar-renderer';
+import { showContextMenu } from './context-menu';
+import type { ChannelInfo } from './types';
+
+export async function syncSidebar(root: ParentNode): Promise<boolean> {
+  const channels = scanSidebar(root);
+  if (!channels) {
+    console.warn('[Twitch Folders] Sidebar native introuvable, aucune modification appliquée.');
+    return false;
+  }
+
+  const listEl = root.querySelector<HTMLElement>(SELECTORS.followedList);
+  if (!listEl) return false;
+
+  const [data, collapsedFolderIds] = await Promise.all([getStorageData(), getCollapsedFolderIds()]);
+  const groups = groupChannels(channels, data.folders, data.assignments);
+
+  hideNativeList(listEl);
+  const container = createFoldersContainer();
+  if (!container.isConnected) {
+    listEl.insertAdjacentElement('afterend', container);
+  }
+
+  renderGroups(groups, container, {
+    collapsedFolderIds,
+    onToggleFolder: (folderId) => {
+      void setFolderCollapsed(folderId, !collapsedFolderIds.has(folderId)).then(() =>
+        syncSidebar(root)
+      );
+    },
+    onChannelContextMenu: (channel: ChannelInfo, event: MouseEvent) => {
+      const currentFolderId = data.assignments[channel.login] ?? null;
+      showContextMenu(event.clientX, event.clientY, {
+        folders: data.folders,
+        currentFolderId,
+        onSelectFolder: (folderId) => {
+          void assignChannel(channel.login, folderId).then(() => syncSidebar(root));
+        },
+        onRemoveFromFolder: () => {
+          void assignChannel(channel.login, null).then(() => syncSidebar(root));
+        },
+        onCreateFolder: () => {
+          const name = window.prompt('Nom du nouveau dossier ?');
+          if (!name) return;
+          void addFolder(name).then((folder) =>
+            assignChannel(channel.login, folder.id).then(() => syncSidebar(root))
+          );
+        },
+      });
+    },
+  });
+
+  return true;
+}
+
+export function bootstrap(): void {
+  const debouncedSync = debounce(() => void syncSidebar(document), 150);
+  debouncedSync();
+
+  const observer = new MutationObserver(() => debouncedSync());
+  observer.observe(document.body, { childList: true, subtree: true });
+}

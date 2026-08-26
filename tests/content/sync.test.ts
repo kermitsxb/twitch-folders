@@ -1,0 +1,70 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { addFolder, assignChannel, getStorageData } from '../../src/storage';
+import * as contextMenu from '../../src/content/context-menu';
+import { syncSidebar } from '../../src/content/sync';
+
+const fixtureHtml = readFileSync(path.resolve(__dirname, '../fixtures/sidebar.html'), 'utf-8');
+
+describe('syncSidebar', () => {
+  beforeEach(() => {
+    document.body.innerHTML = fixtureHtml;
+  });
+
+  it('returns false and does nothing when the sidebar is not found', async () => {
+    document.body.innerHTML = '<div>nothing</div>';
+    const result = await syncSidebar(document);
+    expect(result).toBe(false);
+  });
+
+  it('hides the native list and renders grouped channels', async () => {
+    const folder = await addFolder('Speedrun');
+    await assignChannel('shroud', folder.id);
+
+    const result = await syncSidebar(document);
+    expect(result).toBe(true);
+
+    const nativeList = document.querySelector(
+      '[data-test-selector="followed-channels"]'
+    ) as HTMLElement;
+    expect(nativeList.style.display).toBe('none');
+
+    const headers = document.querySelectorAll('.twitch-folders-group-header');
+    expect(headers[0].textContent).toContain('Speedrun (1)');
+  });
+
+  it('opens the context menu with the folder list when a channel card is right-clicked', async () => {
+    const showContextMenuSpy = vi.spyOn(contextMenu, 'showContextMenu');
+    await addFolder('Speedrun');
+
+    await syncSidebar(document);
+
+    const card = document.querySelector('.twitch-folders-channel-card') as HTMLElement;
+    card.dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 42, clientY: 24 })
+    );
+
+    expect(showContextMenuSpy).toHaveBeenCalled();
+    const [x, y, options] = showContextMenuSpy.mock.calls[0];
+    expect(x).toBe(42);
+    expect(y).toBe(24);
+    expect(options.folders.map((f) => f.name)).toEqual(['Speedrun']);
+  });
+
+  it('assigns the channel to a folder when it is selected from the context menu', async () => {
+    const showContextMenuSpy = vi.spyOn(contextMenu, 'showContextMenu');
+    const folder = await addFolder('Speedrun');
+    await syncSidebar(document);
+
+    const card = document.querySelector('.twitch-folders-channel-card') as HTMLElement;
+    card.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+
+    const options = showContextMenuSpy.mock.calls[0][2];
+    const login = card.querySelector('a')!.getAttribute('href')!.slice(1);
+    await options.onSelectFolder(folder.id);
+
+    const data = await getStorageData();
+    expect(data.assignments[login]).toBe(folder.id);
+  });
+});

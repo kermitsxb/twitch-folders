@@ -1,0 +1,65 @@
+#twitch-folders-root {
+  padding: 8px 0;
+}
+
+.twitch-folders-group-header {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 6px 12px;
+  cursor: pointer;
+  color: inherit;
+  font-weight: 600;
+}
+
+.twitch-folders-channel-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.twitch-folders-channel-card a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.twitch-folders-channel-card img {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.twitch-folders-channel-game {
+  opacity: 0.7;
+  font-size: 0.85em;
+}
+
+#twitch-folders-context-menu {
+  z-index: 9999;
+  background: #18181b;
+  color: #efeff1;
+  border: 1px solid #464649;
+  border-radius: 4px;
+  min-width: 160px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+#twitch-folders-context-menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+
+#twitch-folders-context-menu li {
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+#twitch-folders-context-menu li:hover {
+  background: #2f2f35;
+}
