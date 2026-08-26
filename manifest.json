@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Twitch Folders",
+  "version": "0.1.0",
+  "description": "Organise tes chaînes Twitch suivies en dossiers dans la barre latérale.",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "src/popup/index.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.twitch.tv/*"],
+      "js": ["src/content/index.ts"],
+      "css": ["src/styles/sidebar.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
