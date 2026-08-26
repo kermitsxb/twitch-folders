@@ -1,0 +1,117 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  createFoldersContainer,
+  hideNativeList,
+  renderGroups,
+} from '../../src/content/sidebar-renderer';
+import type { ChannelInfo, FolderGroup } from '../../src/content/types';
+
+function channel(overrides: Partial<ChannelInfo>): ChannelInfo {
+  return {
+    login: 'login',
+    displayName: 'Login',
+    avatarUrl: '',
+    isLive: false,
+    href: '/login',
+    ...overrides,
+  };
+}
+
+describe('sidebar-renderer', () => {
+  let container: HTMLElement;
+
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    container = document.createElement('div');
+    document.body.appendChild(container);
+  });
+
+  it('hides the native list element', () => {
+    const nativeList = document.createElement('div');
+    hideNativeList(nativeList);
+    expect(nativeList.style.display).toBe('none');
+  });
+
+  it('creates a container with a stable id, reusing an existing one if present', () => {
+    const first = createFoldersContainer();
+    document.body.appendChild(first);
+    const second = createFoldersContainer();
+    expect(second).toBe(first);
+  });
+
+  it('renders one section per group with header text including name and live count', () => {
+    const groups: FolderGroup[] = [
+      {
+        folder: { id: 'f1', name: 'Speedrun', order: 0 },
+        channels: [channel({ login: 'a', isLive: true })],
+        liveCount: 1,
+      },
+      { folder: null, channels: [], liveCount: 0 },
+    ];
+
+    renderGroups(groups, container, {
+      collapsedFolderIds: new Set(),
+      onToggleFolder: vi.fn(),
+      onChannelContextMenu: vi.fn(),
+    });
+
+    const headers = container.querySelectorAll('.twitch-folders-group-header');
+    expect(headers).toHaveLength(2);
+    expect(headers[0].textContent).toContain('Speedrun (1)');
+    expect(headers[1].textContent).toContain('Sans dossier (0)');
+    expect(container.querySelectorAll('.twitch-folders-channel-card')).toHaveLength(1);
+  });
+
+  it('hides the channel list for a collapsed folder', () => {
+    const groups: FolderGroup[] = [
+      {
+        folder: { id: 'f1', name: 'Speedrun', order: 0 },
+        channels: [channel({ login: 'a' })],
+        liveCount: 0,
+      },
+    ];
+
+    renderGroups(groups, container, {
+      collapsedFolderIds: new Set(['f1']),
+      onToggleFolder: vi.fn(),
+      onChannelContextMenu: vi.fn(),
+    });
+
+    expect(container.querySelectorAll('.twitch-folders-channel-card')).toHaveLength(0);
+  });
+
+  it('calls onToggleFolder with the folder id when the header is clicked', () => {
+    const onToggleFolder = vi.fn();
+    const groups: FolderGroup[] = [
+      { folder: { id: 'f1', name: 'Speedrun', order: 0 }, channels: [], liveCount: 0 },
+    ];
+
+    renderGroups(groups, container, {
+      collapsedFolderIds: new Set(),
+      onToggleFolder,
+      onChannelContextMenu: vi.fn(),
+    });
+
+    (container.querySelector('.twitch-folders-group-header') as HTMLElement).click();
+    expect(onToggleFolder).toHaveBeenCalledWith('f1');
+  });
+
+  it('calls onChannelContextMenu and prevents the native menu on right-click', () => {
+    const onChannelContextMenu = vi.fn();
+    const testChannel = channel({ login: 'a' });
+    const groups: FolderGroup[] = [{ folder: null, channels: [testChannel], liveCount: 0 }];
+
+    renderGroups(groups, container, {
+      collapsedFolderIds: new Set(),
+      onToggleFolder: vi.fn(),
+      onChannelContextMenu,
+    });
+
+    const card = container.querySelector('.twitch-folders-channel-card') as HTMLElement;
+    const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    card.dispatchEvent(event);
+
+    expect(onChannelContextMenu).toHaveBeenCalledWith(testChannel, event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+});
