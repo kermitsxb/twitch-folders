@@ -1,0 +1,10 @@
+export interface Folder {
+  id: string;
+  name: string;
+  order: number;
+}
+
+export interface StorageData {
+  folders: Folder[];
+  assignments: Record<string, string>;
+}
