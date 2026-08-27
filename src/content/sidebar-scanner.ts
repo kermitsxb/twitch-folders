@@ -1,41 +1,38 @@
 import type { ChannelInfo } from './types';
 
 export const SELECTORS = {
-  followedList: '[data-test-selector="followed-channels"]',
-  channelItem: '[data-test-selector="followed-channel"]',
-  channelLink: 'a[data-a-target="side-nav-card-link"]',
-  avatar: 'img',
+  channelItem: 'a[data-test-selector="followed-channel"]',
+  followedSection: '.side-nav-section',
   displayName: '[data-a-target="side-nav-title"]',
-  game: '[data-a-target="side-nav-game-title"]',
-  viewerCount: '[data-a-target="side-nav-viewer-count"]',
+  game: '.side-nav-card__metadata p',
+  liveStatus: '[data-a-target="side-nav-live-status"]',
+  viewerCount: '[data-a-target="side-nav-live-status"] [aria-hidden="true"]',
+  avatar: 'img',
 } as const;
 
 export function scanSidebar(root: ParentNode): ChannelInfo[] | null {
-  const listEl = root.querySelector(SELECTORS.followedList);
-  if (!listEl) return null;
-
-  const items = Array.from(listEl.querySelectorAll(SELECTORS.channelItem));
+  const items = Array.from(root.querySelectorAll<HTMLAnchorElement>(SELECTORS.channelItem));
   if (items.length === 0) return null;
 
   const channels: ChannelInfo[] = [];
   for (const item of items) {
-    const link = item.querySelector<HTMLAnchorElement>(SELECTORS.channelLink);
     const nameEl = item.querySelector(SELECTORS.displayName);
-    if (!link || !nameEl) continue;
+    if (!nameEl) continue;
 
-    const href = link.getAttribute('href') ?? '';
+    const href = item.getAttribute('href') ?? '';
     const login = href.replace(/^\//, '').trim();
     if (!login) continue;
 
     const avatarEl = item.querySelector<HTMLImageElement>(SELECTORS.avatar);
     const gameEl = item.querySelector(SELECTORS.game);
+    const liveStatusEl = item.querySelector(SELECTORS.liveStatus);
     const viewerEl = item.querySelector(SELECTORS.viewerCount);
 
     channels.push({
       login,
       displayName: nameEl.textContent?.trim() ?? login,
       avatarUrl: avatarEl?.getAttribute('src') ?? '',
-      isLive: viewerEl !== null,
+      isLive: liveStatusEl !== null,
       game: gameEl?.textContent?.trim() || undefined,
       viewers: viewerEl ? parseViewerCount(viewerEl.textContent ?? '') : undefined,
       href,
@@ -45,10 +42,19 @@ export function scanSidebar(root: ParentNode): ChannelInfo[] | null {
   return channels;
 }
 
+export function findFollowedSectionContainer(root: ParentNode): HTMLElement | null {
+  const firstItem = root.querySelector(SELECTORS.channelItem);
+  if (!firstItem) return null;
+  return firstItem.closest<HTMLElement>(SELECTORS.followedSection);
+}
+
 function parseViewerCount(text: string): number | undefined {
-  const cleaned = text.trim().toUpperCase().replace(',', '.');
-  const match = cleaned.match(/^([\d.]+)(K)?$/);
+  const cleaned = text.replace(/ /g, ' ').trim().toLowerCase();
+  const match = cleaned.match(/^([\d.,]+)\s*(k|m)?$/);
   if (!match) return undefined;
-  const value = parseFloat(match[1]);
-  return match[2] === 'K' ? Math.round(value * 1000) : Math.round(value);
+  const numeric = parseFloat(match[1].replace(',', '.'));
+  if (Number.isNaN(numeric)) return undefined;
+  if (match[2] === 'k') return Math.round(numeric * 1000);
+  if (match[2] === 'm') return Math.round(numeric * 1_000_000);
+  return Math.round(numeric);
 }

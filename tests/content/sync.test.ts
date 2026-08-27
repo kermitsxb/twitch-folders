@@ -20,14 +20,12 @@ describe('syncSidebar', () => {
 
   it('hides the native list and renders grouped channels', async () => {
     const folder = await addFolder('Speedrun');
-    await assignChannel('shroud', folder.id);
+    await assignChannel('falkalive', folder.id);
 
     const result = await syncSidebar(document);
     expect(result).toBe(true);
 
-    const nativeList = document.querySelector(
-      '[data-test-selector="followed-channels"]'
-    ) as HTMLElement;
+    const nativeList = document.querySelector('.side-nav-section') as HTMLElement;
     expect(nativeList.style.display).toBe('none');
 
     const headers = document.querySelectorAll('.twitch-folders-group-header');

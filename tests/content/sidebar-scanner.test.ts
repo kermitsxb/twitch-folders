@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { scanSidebar } from '../../src/content/sidebar-scanner';
+import { findFollowedSectionContainer, scanSidebar } from '../../src/content/sidebar-scanner';
 
 const fixtureHtml = readFileSync(
   path.resolve(__dirname, '../fixtures/sidebar.html'),
@@ -26,19 +26,43 @@ describe('scanSidebar', () => {
     expect(channels).not.toBeNull();
     expect(channels).toHaveLength(3);
 
-    expect(channels?.[0]).toEqual({
-      login: 'shroud',
-      displayName: 'shroud',
-      avatarUrl: 'https://example.com/shroud.jpg',
+    const falkalive = channels?.find((c) => c.login === 'falkalive');
+    expect(falkalive).toEqual({
+      login: 'falkalive',
+      displayName: 'FalkaLive',
+      avatarUrl:
+        'https://static-cdn.jtvnw.net/jtv_user_pictures/756bc032-a6df-4bb0-864c-d04bf978eccd-profile_image-70x70.png',
       isLive: true,
-      game: 'Just Chatting',
-      viewers: 12300,
-      href: '/shroud',
+      game: 'Discussions',
+      viewers: 219,
+      href: '/falkalive',
     });
+
+    const frenchViewer = channels?.find((c) => c.login === 'frenchviewer');
+    expect(frenchViewer?.isLive).toBe(true);
+    expect(frenchViewer?.viewers).toBe(2300);
 
     const offline = channels?.find((c) => c.login === 'offlineuser');
     expect(offline?.isLive).toBe(false);
-    expect(offline?.game).toBeUndefined();
+    expect(offline?.game).toBe('Discussions');
     expect(offline?.viewers).toBeUndefined();
+  });
+});
+
+describe('findFollowedSectionContainer', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('returns the .side-nav-section element when channels are present', () => {
+    document.body.innerHTML = fixtureHtml;
+    const container = findFollowedSectionContainer(document);
+    expect(container).not.toBeNull();
+    expect(container?.classList.contains('side-nav-section')).toBe(true);
+  });
+
+  it('returns null when no followed channel items are present', () => {
+    document.body.innerHTML = '<div>nothing</div>';
+    expect(findFollowedSectionContainer(document)).toBeNull();
   });
 });
