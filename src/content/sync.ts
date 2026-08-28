@@ -34,9 +34,11 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
   renderGroups(groups, container, {
     collapsedFolderIds,
     onToggleFolder: (folderId) => {
-      void setFolderCollapsed(folderId, !collapsedFolderIds.has(folderId)).then(() =>
-        syncSidebar(root)
-      );
+      void setFolderCollapsed(folderId, !collapsedFolderIds.has(folderId))
+        .then(() => syncSidebar(root))
+        .catch((error) =>
+          console.error('[Twitch Folders] Échec du basculement du dossier', error)
+        );
     },
     onChannelContextMenu: (channel: ChannelInfo, event: MouseEvent) => {
       const currentFolderId = data.assignments[channel.login] ?? null;
@@ -44,17 +46,27 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
         folders: data.folders,
         currentFolderId,
         onSelectFolder: (folderId) => {
-          void assignChannel(channel.login, folderId).then(() => syncSidebar(root));
+          void assignChannel(channel.login, folderId)
+            .then(() => syncSidebar(root))
+            .catch((error) =>
+              console.error("[Twitch Folders] Échec de l'assignation du dossier", error)
+            );
         },
         onRemoveFromFolder: () => {
-          void assignChannel(channel.login, null).then(() => syncSidebar(root));
+          void assignChannel(channel.login, null)
+            .then(() => syncSidebar(root))
+            .catch((error) =>
+              console.error('[Twitch Folders] Échec du retrait du dossier', error)
+            );
         },
         onCreateFolder: () => {
           const name = window.prompt('Nom du nouveau dossier ?');
           if (!name) return;
-          void addFolder(name).then((folder) =>
-            assignChannel(channel.login, folder.id).then(() => syncSidebar(root))
-          );
+          void addFolder(name)
+            .then((folder) => assignChannel(channel.login, folder.id).then(() => syncSidebar(root)))
+            .catch((error) =>
+              console.error('[Twitch Folders] Échec de la création du dossier', error)
+            );
         },
       });
     },

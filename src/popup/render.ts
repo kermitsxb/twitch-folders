@@ -17,18 +17,20 @@ function renderFolderRow(folder: Folder): HTMLElement {
   const nameInput = document.createElement('input');
   nameInput.type = 'text';
   nameInput.value = folder.name;
-  nameInput.addEventListener('change', async () => {
-    await renameFolder(folder.id, nameInput.value);
-    await render();
+  nameInput.addEventListener('change', () => {
+    void renameFolder(folder.id, nameInput.value)
+      .then(() => render())
+      .catch((error) => console.error('[Twitch Folders] Échec du renommage du dossier', error));
   });
   row.appendChild(nameInput);
 
   const deleteButton = document.createElement('button');
   deleteButton.type = 'button';
   deleteButton.textContent = 'Supprimer';
-  deleteButton.addEventListener('click', async () => {
-    await deleteFolder(folder.id);
-    await render();
+  deleteButton.addEventListener('click', () => {
+    void deleteFolder(folder.id)
+      .then(() => render())
+      .catch((error) => console.error('[Twitch Folders] Échec de la suppression du dossier', error));
   });
   row.appendChild(deleteButton);
 
@@ -40,12 +42,15 @@ export function setupAddFolderForm(): void {
   const input = document.getElementById('new-folder-name') as HTMLInputElement | null;
   if (!form || !input) return;
 
-  form.addEventListener('submit', async (event) => {
+  form.addEventListener('submit', (event) => {
     event.preventDefault();
     const name = input.value.trim();
     if (!name) return;
-    await addFolder(name);
-    input.value = '';
-    await render();
+    void addFolder(name)
+      .then(() => {
+        input.value = '';
+        return render();
+      })
+      .catch((error) => console.error('[Twitch Folders] Échec de la création du dossier', error));
   });
 }
