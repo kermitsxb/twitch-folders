@@ -85,7 +85,13 @@ function isExtensionContextInvalidated(error: unknown): boolean {
 }
 
 export function bootstrap(): void {
-  const observedRoot = document.querySelector('nav#side-nav') ?? document.body;
+  // Deliberately observe document.body rather than a narrower node such as
+  // nav#side-nav: Twitch's SPA can wholesale-replace that node on a re-render
+  // (a full remount, not just mutated children). An observer bound to a
+  // specific node reference goes silently stale the moment that node is
+  // replaced — it keeps watching a detached subtree and never fires again.
+  // document.body is never replaced by the page itself, so it can't go stale.
+  const observedRoot = document.body;
   const observer = new MutationObserver(() => debouncedSync());
 
   const debouncedSync = debounce(
