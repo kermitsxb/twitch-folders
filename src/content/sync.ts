@@ -2,7 +2,12 @@ import { assignChannel, addFolder, getStorageData } from '../storage';
 import { getCollapsedFolderIds, setFolderCollapsed } from '../storage/ui-state';
 import { groupChannels } from './grouping';
 import { debounce } from './debounce';
-import { scanSidebar, findFollowedSectionContainer, findSideNavRoot } from './sidebar-scanner';
+import {
+  scanSidebar,
+  findFollowedSectionContainer,
+  findSideNavRoot,
+  findItemsWrapper,
+} from './sidebar-scanner';
 import { createFoldersContainer, hideNativeList, renderGroups } from './sidebar-renderer';
 import { showContextMenu } from './context-menu';
 import type { ChannelInfo } from './types';
@@ -20,7 +25,7 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
   const [data, collapsedFolderIds] = await Promise.all([getStorageData(), getCollapsedFolderIds()]);
   const groups = groupChannels(channels, data.folders, data.assignments);
 
-  hideNativeList(listEl);
+  hideNativeList(findItemsWrapper(root) ?? listEl);
   const container = createFoldersContainer();
   if (!container.isConnected) {
     const sideNav = findSideNavRoot(root);

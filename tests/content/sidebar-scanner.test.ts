@@ -2,7 +2,12 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { findFollowedSectionContainer, findSideNavRoot, scanSidebar } from '../../src/content/sidebar-scanner';
+import {
+  findFollowedSectionContainer,
+  findItemsWrapper,
+  findSideNavRoot,
+  scanSidebar,
+} from '../../src/content/sidebar-scanner';
 
 const fixtureHtml = readFileSync(
   path.resolve(__dirname, '../fixtures/sidebar.html'),
@@ -84,6 +89,24 @@ describe('findFollowedSectionContainer', () => {
   it('returns null when no followed channel items are present', () => {
     document.body.innerHTML = '<div>nothing</div>';
     expect(findFollowedSectionContainer(document)).toBeNull();
+  });
+});
+
+describe('findItemsWrapper', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('returns the .tw-transition-group wrapper when present', () => {
+    document.body.innerHTML = fixtureHtml;
+    const wrapper = findItemsWrapper(document);
+    expect(wrapper).not.toBeNull();
+    expect(wrapper?.classList.contains('tw-transition-group')).toBe(true);
+  });
+
+  it('returns null when no followed channel items are present', () => {
+    document.body.innerHTML = '<div>nothing</div>';
+    expect(findItemsWrapper(document)).toBeNull();
   });
 });
 

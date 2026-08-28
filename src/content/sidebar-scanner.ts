@@ -8,6 +8,7 @@ export const SELECTORS = {
   liveStatus: '[data-a-target="side-nav-live-status"]',
   viewerCount: '[data-a-target="side-nav-live-status"] [aria-hidden="true"]',
   avatar: 'img',
+  itemsWrapper: '.tw-transition-group',
 } as const;
 
 export function scanSidebar(root: ParentNode): ChannelInfo[] | null {
@@ -55,6 +56,12 @@ export function findFollowedSectionContainer(root: ParentNode): HTMLElement | nu
 
 export function findSideNavRoot(root: ParentNode): HTMLElement | null {
   return root.querySelector<HTMLElement>('nav#side-nav');
+}
+
+export function findItemsWrapper(root: ParentNode): HTMLElement | null {
+  const firstItem = root.querySelector(SELECTORS.channelItem);
+  if (!firstItem) return null;
+  return firstItem.closest<HTMLElement>(SELECTORS.itemsWrapper);
 }
 
 function parseViewerCount(text: string): number | undefined {

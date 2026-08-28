@@ -25,8 +25,13 @@ describe('syncSidebar', () => {
     const result = await syncSidebar(document);
     expect(result).toBe(true);
 
-    const nativeList = document.querySelector('.side-nav-section') as HTMLElement;
-    expect(nativeList.style.display).toBe('none');
+    const itemsWrapper = document.querySelector('.tw-transition-group') as HTMLElement;
+    expect(itemsWrapper.style.display).toBe('none');
+
+    const showMoreButton = document.querySelector(
+      '[data-test-selector="ShowMore"]'
+    ) as HTMLElement;
+    expect(showMoreButton.style.display).not.toBe('none');
 
     const headers = document.querySelectorAll('.twitch-folders-group-header');
     expect(headers[0].textContent).toContain('Speedrun (1)');
