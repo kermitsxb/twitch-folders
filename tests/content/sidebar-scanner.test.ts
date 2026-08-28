@@ -72,6 +72,22 @@ describe('scanSidebar', () => {
     expect(channels).toHaveLength(1);
     expect(channels?.[0].login).toBe('first');
   });
+
+  it('parses a viewer count using a narrow no-break space (U+202F) before the k/m suffix', () => {
+    document.body.innerHTML = `
+      <div class="side-nav-section" aria-label="Chaînes suivies">
+        <a href="/narrowspace" data-test-selector="followed-channel">
+          <p data-a-target="side-nav-title">NarrowSpace</p>
+          <div data-a-target="side-nav-live-status">
+            <span aria-hidden="true">1,2 k</span>
+          </div>
+        </a>
+      </div>
+    `;
+
+    const channels = scanSidebar(document);
+    expect(channels?.[0].viewers).toBe(1200);
+  });
 });
 
 describe('findFollowedSectionContainer', () => {

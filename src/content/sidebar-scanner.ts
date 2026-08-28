@@ -65,7 +65,10 @@ export function findItemsWrapper(root: ParentNode): HTMLElement | null {
 }
 
 function parseViewerCount(text: string): number | undefined {
-  const cleaned = text.replace(new RegExp(String.fromCharCode(160), 'g'), ' ').trim().toLowerCase();
+  const cleaned = text
+    .replace(new RegExp(`[${String.fromCharCode(160)}${String.fromCharCode(8239)}]`, 'g'), ' ')
+    .trim()
+    .toLowerCase();
   const match = cleaned.match(/^([\d.,]+)\s*(k|m)?$/);
   if (!match) return undefined;
   const numeric = parseFloat(match[1].replace(',', '.'));
