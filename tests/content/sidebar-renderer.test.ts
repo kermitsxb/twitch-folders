@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createFoldersContainer,
+  formatViewerCount,
   hideNativeList,
   renderGroups,
 } from '../../src/content/sidebar-renderer';
@@ -113,5 +114,53 @@ describe('sidebar-renderer', () => {
 
     expect(onChannelContextMenu).toHaveBeenCalledWith(testChannel, event);
     expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('shows a live badge with the viewer count for a live channel', () => {
+    const groups: FolderGroup[] = [
+      {
+        folder: null,
+        channels: [channel({ login: 'a', isLive: true, viewers: 219 })],
+        liveCount: 1,
+      },
+    ];
+
+    renderGroups(groups, container, {
+      collapsedFolderIds: new Set(),
+      onToggleFolder: vi.fn(),
+      onChannelContextMenu: vi.fn(),
+    });
+
+    const badge = container.querySelector('.twitch-folders-channel-live');
+    expect(badge).not.toBeNull();
+    expect(badge?.textContent).toContain('219');
+  });
+
+  it('does not show a live badge for an offline channel', () => {
+    const groups: FolderGroup[] = [
+      { folder: null, channels: [channel({ login: 'a', isLive: false })], liveCount: 0 },
+    ];
+
+    renderGroups(groups, container, {
+      collapsedFolderIds: new Set(),
+      onToggleFolder: vi.fn(),
+      onChannelContextMenu: vi.fn(),
+    });
+
+    expect(container.querySelector('.twitch-folders-channel-live')).toBeNull();
+  });
+});
+
+describe('formatViewerCount', () => {
+  it('returns the raw number as a string under 1000', () => {
+    expect(formatViewerCount(219)).toBe('219');
+  });
+
+  it('formats thousands with one decimal and a k suffix', () => {
+    expect(formatViewerCount(2300)).toBe('2.3k');
+  });
+
+  it('drops a trailing .0', () => {
+    expect(formatViewerCount(5000)).toBe('5k');
   });
 });

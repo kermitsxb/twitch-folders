@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { findFollowedSectionContainer, scanSidebar } from '../../src/content/sidebar-scanner';
+import { findFollowedSectionContainer, findSideNavRoot, scanSidebar } from '../../src/content/sidebar-scanner';
 
 const fixtureHtml = readFileSync(
   path.resolve(__dirname, '../fixtures/sidebar.html'),
@@ -64,5 +64,23 @@ describe('findFollowedSectionContainer', () => {
   it('returns null when no followed channel items are present', () => {
     document.body.innerHTML = '<div>nothing</div>';
     expect(findFollowedSectionContainer(document)).toBeNull();
+  });
+});
+
+describe('findSideNavRoot', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('returns the nav#side-nav element when present', () => {
+    document.body.innerHTML = fixtureHtml;
+    const nav = findSideNavRoot(document);
+    expect(nav).not.toBeNull();
+    expect(nav?.id).toBe('side-nav');
+  });
+
+  it('returns null when there is no nav#side-nav element', () => {
+    document.body.innerHTML = '<div>nothing</div>';
+    expect(findSideNavRoot(document)).toBeNull();
   });
 });

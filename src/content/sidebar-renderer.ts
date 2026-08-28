@@ -63,15 +63,32 @@ function renderChannelCard(channel: ChannelInfo, ctx: RenderContext): HTMLElemen
   avatar.alt = channel.displayName;
   link.appendChild(avatar);
 
+  const info = document.createElement('span');
+  info.className = 'twitch-folders-channel-info';
+  link.appendChild(info);
+
   const name = document.createElement('span');
+  name.className = 'twitch-folders-channel-name';
   name.textContent = channel.displayName;
-  link.appendChild(name);
+  info.appendChild(name);
 
   if (channel.game) {
     const game = document.createElement('span');
     game.className = 'twitch-folders-channel-game';
     game.textContent = channel.game;
-    link.appendChild(game);
+    info.appendChild(game);
+  }
+
+  if (channel.isLive) {
+    const live = document.createElement('span');
+    live.className = 'twitch-folders-channel-live';
+    const dot = document.createElement('span');
+    dot.className = 'twitch-folders-channel-live-dot';
+    live.appendChild(dot);
+    if (channel.viewers !== undefined) {
+      live.appendChild(document.createTextNode(formatViewerCount(channel.viewers)));
+    }
+    link.appendChild(live);
   }
 
   item.appendChild(link);
@@ -81,4 +98,11 @@ function renderChannelCard(channel: ChannelInfo, ctx: RenderContext): HTMLElemen
   });
 
   return item;
+}
+
+export function formatViewerCount(viewers: number): string {
+  if (viewers < 1000) return String(viewers);
+  const thousands = viewers / 1000;
+  const rounded = Math.round(thousands * 10) / 10;
+  return `${rounded % 1 === 0 ? rounded.toFixed(0) : rounded.toFixed(1)}k`;
 }

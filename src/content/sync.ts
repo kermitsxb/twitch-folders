@@ -2,7 +2,7 @@ import { assignChannel, addFolder, getStorageData } from '../storage';
 import { getCollapsedFolderIds, setFolderCollapsed } from '../storage/ui-state';
 import { groupChannels } from './grouping';
 import { debounce } from './debounce';
-import { scanSidebar, findFollowedSectionContainer } from './sidebar-scanner';
+import { scanSidebar, findFollowedSectionContainer, findSideNavRoot } from './sidebar-scanner';
 import { createFoldersContainer, hideNativeList, renderGroups } from './sidebar-renderer';
 import { showContextMenu } from './context-menu';
 import type { ChannelInfo } from './types';
@@ -23,7 +23,12 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
   hideNativeList(listEl);
   const container = createFoldersContainer();
   if (!container.isConnected) {
-    listEl.insertAdjacentElement('afterend', container);
+    const sideNav = findSideNavRoot(root);
+    if (sideNav) {
+      sideNav.prepend(container);
+    } else {
+      listEl.insertAdjacentElement('afterend', container);
+    }
   }
 
   renderGroups(groups, container, {

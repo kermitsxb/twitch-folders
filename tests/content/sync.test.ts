@@ -32,6 +32,14 @@ describe('syncSidebar', () => {
     expect(headers[0].textContent).toContain('Speedrun (1)');
   });
 
+  it('inserts the folders container as the first child of nav#side-nav, above existing content', async () => {
+    await syncSidebar(document);
+
+    const nav = document.getElementById('side-nav') as HTMLElement;
+    expect(nav.firstElementChild?.id).toBe('twitch-folders-root');
+    expect(nav.children[1]?.id).toBe('pour-vous-placeholder');
+  });
+
   it('opens the context menu with the folder list when a channel card is right-clicked', async () => {
     const showContextMenuSpy = vi.spyOn(contextMenu, 'showContextMenu');
     await addFolder('Speedrun');

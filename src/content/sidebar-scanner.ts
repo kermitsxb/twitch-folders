@@ -48,6 +48,10 @@ export function findFollowedSectionContainer(root: ParentNode): HTMLElement | nu
   return firstItem.closest<HTMLElement>(SELECTORS.followedSection);
 }
 
+export function findSideNavRoot(root: ParentNode): HTMLElement | null {
+  return root.querySelector<HTMLElement>('nav#side-nav');
+}
+
 function parseViewerCount(text: string): number | undefined {
   const cleaned = text.replace(new RegExp(String.fromCharCode(160), 'g'), ' ').trim().toLowerCase();
   const match = cleaned.match(/^([\d.,]+)\s*(k|m)?$/);
