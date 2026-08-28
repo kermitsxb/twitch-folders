@@ -80,6 +80,10 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
   return true;
 }
 
+function isExtensionContextInvalidated(error: unknown): boolean {
+  return error instanceof Error && error.message.includes('Extension context invalidated');
+}
+
 export function bootstrap(): void {
   const observedRoot = document.querySelector('nav#side-nav') ?? document.body;
   const observer = new MutationObserver(() => debouncedSync());
@@ -87,9 +91,20 @@ export function bootstrap(): void {
   const debouncedSync = debounce(
     () => {
       observer.disconnect();
-      void syncSidebar(document).finally(() => {
-        observer.observe(observedRoot, { childList: true, subtree: true });
-      });
+      void syncSidebar(document)
+        .then(() => {
+          observer.observe(observedRoot, { childList: true, subtree: true });
+        })
+        .catch((error) => {
+          console.error('[Twitch Folders] Échec de la synchronisation de la sidebar', error);
+          // If the extension was reloaded/updated, this tab's connection to it is
+          // permanently gone until the page itself reloads — reconnecting the
+          // observer would just keep retrying (and re-logging) on every DOM
+          // mutation forever. Any other error is likely transient, so keep going.
+          if (!isExtensionContextInvalidated(error)) {
+            observer.observe(observedRoot, { childList: true, subtree: true });
+          }
+        });
     },
     150,
     1000

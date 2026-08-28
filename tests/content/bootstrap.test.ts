@@ -83,4 +83,35 @@ describe('bootstrap', () => {
     expect(warnSpy).not.toHaveBeenCalled();
     expect(errorSpy).not.toHaveBeenCalled();
   });
+
+  it('logs and stops retrying when the extension context is invalidated', async () => {
+    vi.useFakeTimers();
+    const errorSpy = vi.spyOn(console, 'error');
+    const getSpy = vi
+      .spyOn(chrome.storage.sync, 'get')
+      .mockRejectedValue(new Error('Extension context invalidated.'));
+
+    bootstrap();
+
+    await vi.advanceTimersByTimeAsync(200);
+
+    // The failed sync was logged instead of becoming an unhandled rejection.
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining('[Twitch Folders]'),
+      expect.any(Error)
+    );
+
+    errorSpy.mockClear();
+    getSpy.mockClear();
+    observerCallbackInvocations = 0;
+
+    // Mutate the DOM the way a real Twitch page would (e.g. chat updating).
+    document.body.appendChild(document.createElement('div'));
+    await vi.advanceTimersByTimeAsync(2000);
+
+    // Once the extension context is gone, further mutations must not keep
+    // retrying (and re-logging) forever — the observer was never reconnected.
+    expect(getSpy).not.toHaveBeenCalled();
+    expect(errorSpy).not.toHaveBeenCalled();
+  });
 });
