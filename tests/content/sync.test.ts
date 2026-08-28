@@ -68,7 +68,11 @@ describe('syncSidebar', () => {
 
     const options = showContextMenuSpy.mock.calls[0][2];
     const login = card.querySelector('a')!.getAttribute('href')!.slice(1);
-    await options.onSelectFolder(folder.id);
+    options.onSelectFolder(folder.id);
+    // onSelectFolder fires a `void assignChannel(...).then(...)` chain rather than
+    // returning a promise (it's wired for a real DOM click handler); flush pending
+    // microtasks via a macrotask so the storage write has definitely landed.
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     const data = await getStorageData();
     expect(data.assignments[login]).toBe(folder.id);

@@ -10,8 +10,12 @@ export async function getStorageData(): Promise<StorageData> {
   };
 }
 
-export async function saveStorageData(data: StorageData): Promise<void> {
-  await chrome.storage.sync.set({ folders: data.folders, assignments: data.assignments });
+export async function saveFolders(folders: Folder[]): Promise<void> {
+  await chrome.storage.sync.set({ folders });
+}
+
+export async function saveAssignments(assignments: Record<string, string>): Promise<void> {
+  await chrome.storage.sync.set({ assignments });
 }
 
 export function createFolderId(): string {
@@ -20,9 +24,11 @@ export function createFolderId(): string {
 
 export async function addFolder(name: string): Promise<Folder> {
   const data = await getStorageData();
-  const folder: Folder = { id: createFolderId(), name, order: data.folders.length };
+  const order =
+    data.folders.length === 0 ? 0 : Math.max(...data.folders.map((f) => f.order)) + 1;
+  const folder: Folder = { id: createFolderId(), name, order };
   data.folders.push(folder);
-  await saveStorageData(data);
+  await saveFolders(data.folders);
   return folder;
 }
 
@@ -31,7 +37,7 @@ export async function renameFolder(id: string, name: string): Promise<void> {
   const folder = data.folders.find((f) => f.id === id);
   if (!folder) return;
   folder.name = name;
-  await saveStorageData(data);
+  await saveFolders(data.folders);
 }
 
 export async function deleteFolder(id: string): Promise<void> {
@@ -40,7 +46,7 @@ export async function deleteFolder(id: string): Promise<void> {
   for (const login of Object.keys(data.assignments)) {
     if (data.assignments[login] === id) delete data.assignments[login];
   }
-  await saveStorageData(data);
+  await Promise.all([saveFolders(data.folders), saveAssignments(data.assignments)]);
 }
 
 export async function assignChannel(channelLogin: string, folderId: string | null): Promise<void> {
@@ -50,5 +56,5 @@ export async function assignChannel(channelLogin: string, folderId: string | nul
   } else {
     data.assignments[channelLogin] = folderId;
   }
-  await saveStorageData(data);
+  await saveAssignments(data.assignments);
 }

@@ -54,4 +54,29 @@ describe('storage', () => {
     data = await getStorageData();
     expect(data.assignments.shroud).toBeUndefined();
   });
+
+  it('assigns a folder with a non-colliding order after a delete', async () => {
+    await addFolder('Speedrun');
+    const second = await addFolder('Musique');
+    await deleteFolder((await getStorageData()).folders[0].id);
+
+    const third = await addFolder('IRL');
+    expect(third.order).toBe(2);
+    expect(second.order).toBe(1);
+  });
+
+  it('assignChannel does not clobber folders written by another tab, and preserves out-of-band assignments', async () => {
+    const folder = await addFolder('Speedrun');
+
+    // Simulate an out-of-band write to `assignments` from another tab/content script.
+    await chrome.storage.sync.set({ assignments: { spuriousKey: 'not-a-real-folder' } });
+
+    await assignChannel('someone', folder.id);
+
+    const data = await getStorageData();
+    expect(data.folders).toHaveLength(1);
+    expect(data.folders[0].id).toBe(folder.id);
+    expect(data.assignments.spuriousKey).toBe('not-a-real-folder');
+    expect(data.assignments.someone).toBe(folder.id);
+  });
 });
