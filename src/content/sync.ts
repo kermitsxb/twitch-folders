@@ -76,15 +76,20 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
 }
 
 export function bootstrap(): void {
+  const observedRoot = document.querySelector('nav#side-nav') ?? document.body;
   const observer = new MutationObserver(() => debouncedSync());
 
-  const debouncedSync = debounce(() => {
-    observer.disconnect();
-    void syncSidebar(document).finally(() => {
-      observer.observe(document.body, { childList: true, subtree: true });
-    });
-  }, 150);
+  const debouncedSync = debounce(
+    () => {
+      observer.disconnect();
+      void syncSidebar(document).finally(() => {
+        observer.observe(observedRoot, { childList: true, subtree: true });
+      });
+    },
+    150,
+    1000
+  );
 
   debouncedSync();
-  observer.observe(document.body, { childList: true, subtree: true });
+  observer.observe(observedRoot, { childList: true, subtree: true });
 }
