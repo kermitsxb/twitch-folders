@@ -47,6 +47,26 @@ describe('scanSidebar', () => {
     expect(offline?.game).toBe('Discussions');
     expect(offline?.viewers).toBeUndefined();
   });
+
+  it('scopes the scan to the first followed section only, ignoring a duplicate section', () => {
+    document.body.innerHTML = `
+      <div class="side-nav-section" aria-label="Chaînes suivies">
+        <a href="/first" data-test-selector="followed-channel">
+          <p data-a-target="side-nav-title">First</p>
+        </a>
+      </div>
+      <div class="side-nav-section" aria-label="Autre section">
+        <a href="/second" data-test-selector="followed-channel">
+          <p data-a-target="side-nav-title">Second</p>
+        </a>
+      </div>
+    `;
+
+    const channels = scanSidebar(document);
+    expect(channels).not.toBeNull();
+    expect(channels).toHaveLength(1);
+    expect(channels?.[0].login).toBe('first');
+  });
 });
 
 describe('findFollowedSectionContainer', () => {

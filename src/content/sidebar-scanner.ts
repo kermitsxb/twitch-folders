@@ -11,7 +11,12 @@ export const SELECTORS = {
 } as const;
 
 export function scanSidebar(root: ParentNode): ChannelInfo[] | null {
-  const items = Array.from(root.querySelectorAll<HTMLAnchorElement>(SELECTORS.channelItem));
+  const container = findFollowedSectionContainer(root);
+  if (!container) return null;
+
+  const items = Array.from(
+    container.querySelectorAll<HTMLAnchorElement>(SELECTORS.channelItem)
+  );
   if (items.length === 0) return null;
 
   const channels: ChannelInfo[] = [];
