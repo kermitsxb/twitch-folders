@@ -149,6 +149,29 @@ describe('sidebar-renderer', () => {
 
     expect(container.querySelector('.twitch-folders-channel-live')).toBeNull();
   });
+
+  it('marks an offline channel card with a modifier class, and a live one without it', () => {
+    const groups: FolderGroup[] = [
+      {
+        folder: null,
+        channels: [
+          channel({ login: 'live', isLive: true }),
+          channel({ login: 'offline', isLive: false }),
+        ],
+        liveCount: 1,
+      },
+    ];
+
+    renderGroups(groups, container, {
+      collapsedFolderIds: new Set(),
+      onToggleFolder: vi.fn(),
+      onChannelContextMenu: vi.fn(),
+    });
+
+    const cards = container.querySelectorAll('.twitch-folders-channel-card');
+    expect(cards[0].classList.contains('twitch-folders-channel-card--offline')).toBe(false);
+    expect(cards[1].classList.contains('twitch-folders-channel-card--offline')).toBe(true);
+  });
 });
 
 describe('formatViewerCount', () => {

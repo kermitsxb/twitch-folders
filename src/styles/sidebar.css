@@ -26,14 +26,17 @@
   padding: 0;
 }
 
-.twitch-folders-channel-card a {
+.twitch-folders-channel-card a,
+.twitch-folders-channel-card a:hover,
+.twitch-folders-channel-card a:visited,
+.twitch-folders-channel-card a:active {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 4px 8px;
   margin: 0 4px;
   border-radius: 4px;
-  text-decoration: none;
+  text-decoration: none !important;
   color: inherit;
 }
 
@@ -46,6 +49,19 @@
   height: 30px;
   border-radius: 50%;
   flex-shrink: 0;
+}
+
+.twitch-folders-channel-card--offline img {
+  opacity: 0.5;
+}
+
+.twitch-folders-channel-card--offline .twitch-folders-channel-name {
+  color: #adadb8;
+  font-weight: 400;
+}
+
+.twitch-folders-channel-card--offline .twitch-folders-channel-game {
+  opacity: 0.7;
 }
 
 .twitch-folders-channel-info {

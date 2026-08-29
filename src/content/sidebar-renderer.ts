@@ -53,7 +53,9 @@ export function renderGroups(groups: FolderGroup[], container: HTMLElement, ctx:
 
 function renderChannelCard(channel: ChannelInfo, ctx: RenderContext): HTMLElement {
   const item = document.createElement('li');
-  item.className = 'twitch-folders-channel-card';
+  item.className = channel.isLive
+    ? 'twitch-folders-channel-card'
+    : 'twitch-folders-channel-card twitch-folders-channel-card--offline';
 
   const link = document.createElement('a');
   link.href = channel.href;
