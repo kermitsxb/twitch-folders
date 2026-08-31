@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   getCollapsedFolderIds,
   getFoldersEnabled,
+  getSortOrder,
   setFolderCollapsed,
   setFoldersEnabled,
+  setSortOrder,
 } from '../../src/storage/ui-state';
 
 describe('ui-state', () => {
@@ -38,5 +40,20 @@ describe('ui-state', () => {
     await setFoldersEnabled(false);
     await setFoldersEnabled(true);
     expect(await getFoldersEnabled()).toBe(true);
+  });
+
+  it('defaults to sorting by viewers', async () => {
+    expect(await getSortOrder()).toBe('viewers');
+  });
+
+  it('persists switching the sort order to name', async () => {
+    await setSortOrder('name');
+    expect(await getSortOrder()).toBe('name');
+  });
+
+  it('persists switching the sort order back to viewers', async () => {
+    await setSortOrder('name');
+    await setSortOrder('viewers');
+    expect(await getSortOrder()).toBe('viewers');
   });
 });

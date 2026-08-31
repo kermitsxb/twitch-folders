@@ -2,8 +2,10 @@ import { assignChannel, addFolder, getStorageData } from '../storage';
 import {
   getCollapsedFolderIds,
   getFoldersEnabled,
+  getSortOrder,
   setFolderCollapsed,
   setFoldersEnabled,
+  setSortOrder,
 } from '../storage/ui-state';
 import { groupChannels } from './grouping';
 import { debounce } from './debounce';
@@ -33,10 +35,11 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
   const listEl = findFollowedSectionContainer(root);
   if (!listEl) return false;
 
-  const [data, collapsedFolderIds, enabled] = await Promise.all([
+  const [data, collapsedFolderIds, enabled, sortOrder] = await Promise.all([
     getStorageData(),
     getCollapsedFolderIds(),
     getFoldersEnabled(),
+    getSortOrder(),
   ]);
 
   const container = createFoldersContainer();
@@ -65,7 +68,7 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
     return true;
   }
 
-  const groups = groupChannels(channels, data.folders, data.assignments);
+  const groups = groupChannels(channels, data.folders, data.assignments, sortOrder);
   hideNativeList(itemsWrapper);
 
   renderGroups(groups, container, {
@@ -109,7 +112,11 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
     },
   });
 
-  renderToggleBar(container, true, onToggleEnabled);
+  renderToggleBar(container, true, onToggleEnabled, sortOrder, (newOrder) => {
+    void setSortOrder(newOrder)
+      .then(() => syncSidebar(root))
+      .catch((error) => console.error('[Twitch Folders] Échec du changement de tri', error));
+  });
 
   return true;
 }

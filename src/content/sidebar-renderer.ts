@@ -1,3 +1,4 @@
+import type { SortOrder } from '../storage/types';
 import type { ChannelInfo, FolderGroup } from './types';
 
 export const ROOT_CONTAINER_ID = 'twitch-folders-root';
@@ -26,11 +27,14 @@ export function showNativeList(nativeListEl: HTMLElement): void {
 }
 
 const TOGGLE_BAR_ID = 'twitch-folders-toggle-bar';
+const SORT_SELECT_ID = 'twitch-folders-sort-select';
 
 export function renderToggleBar(
   container: HTMLElement,
   enabled: boolean,
-  onToggleEnabled: () => void
+  onToggleEnabled: () => void,
+  sortOrder?: SortOrder,
+  onSortOrderChange?: (order: SortOrder) => void
 ): void {
   let bar = document.getElementById(TOGGLE_BAR_ID);
   if (!bar) {
@@ -47,6 +51,27 @@ export function renderToggleBar(
   // closing over an earlier sync's callback.
   button.onclick = onToggleEnabled;
   button.textContent = enabled ? 'Revenir à la liste native' : 'Activer les dossiers';
+
+  let select = bar.querySelector<HTMLSelectElement>(`#${SORT_SELECT_ID}`);
+  if (enabled && onSortOrderChange) {
+    if (!select) {
+      select = document.createElement('select');
+      select.id = SORT_SELECT_ID;
+      const viewersOption = document.createElement('option');
+      viewersOption.value = 'viewers';
+      viewersOption.textContent = 'Trier par viewers';
+      const nameOption = document.createElement('option');
+      nameOption.value = 'name';
+      nameOption.textContent = 'Trier par nom';
+      select.append(viewersOption, nameOption);
+      bar.appendChild(select);
+    }
+    const sortSelect = select;
+    sortSelect.value = sortOrder ?? 'viewers';
+    sortSelect.onchange = () => onSortOrderChange(sortSelect.value as SortOrder);
+  } else if (select) {
+    select.remove();
+  }
 
   if (container.firstElementChild !== bar) {
     container.prepend(bar);

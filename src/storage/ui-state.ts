@@ -1,3 +1,5 @@
+import type { SortOrder } from './types';
+
 const COLLAPSED_KEY = 'collapsedFolderIds';
 
 export async function getCollapsedFolderIds(): Promise<Set<string>> {
@@ -23,4 +25,16 @@ export async function getFoldersEnabled(): Promise<boolean> {
 
 export async function setFoldersEnabled(enabled: boolean): Promise<void> {
   await chrome.storage.local.set({ [ENABLED_KEY]: enabled });
+}
+
+const SORT_ORDER_KEY = 'sortOrder';
+
+export async function getSortOrder(): Promise<SortOrder> {
+  const result = await chrome.storage.local.get(SORT_ORDER_KEY);
+  const order = result[SORT_ORDER_KEY] as SortOrder | undefined;
+  return order ?? 'viewers';
+}
+
+export async function setSortOrder(order: SortOrder): Promise<void> {
+  await chrome.storage.local.set({ [SORT_ORDER_KEY]: order });
 }

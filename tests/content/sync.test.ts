@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { addFolder, assignChannel, getStorageData } from '../../src/storage';
-import { getFoldersEnabled, setFoldersEnabled } from '../../src/storage/ui-state';
+import { getFoldersEnabled, getSortOrder, setFoldersEnabled } from '../../src/storage/ui-state';
 import * as contextMenu from '../../src/content/context-menu';
 import { syncSidebar } from '../../src/content/sync';
 
@@ -110,5 +110,18 @@ describe('syncSidebar', () => {
     expect(await getFoldersEnabled()).toBe(true);
     const itemsWrapper = document.querySelector('.tw-transition-group') as HTMLElement;
     expect(itemsWrapper.style.display).toBe('none');
+  });
+
+  it('changes the sort order and persists it when the sort selector changes', async () => {
+    await syncSidebar(document);
+
+    const select = document.querySelector(
+      '#twitch-folders-sort-select'
+    ) as HTMLSelectElement;
+    select.value = 'name';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(await getSortOrder()).toBe('name');
   });
 });

@@ -237,6 +237,35 @@ describe('renderToggleBar', () => {
     expect(firstCallback).not.toHaveBeenCalled();
     expect(secondCallback).toHaveBeenCalledTimes(1);
   });
+
+  it('shows a sort selector reflecting the current sort order when enabled', () => {
+    renderToggleBar(container, true, vi.fn(), 'name', vi.fn());
+
+    const select = container.querySelector(
+      '#twitch-folders-sort-select'
+    ) as HTMLSelectElement;
+    expect(select).not.toBeNull();
+    expect(select.value).toBe('name');
+  });
+
+  it('hides the sort selector when disabled', () => {
+    renderToggleBar(container, false, vi.fn(), 'viewers', vi.fn());
+
+    expect(container.querySelector('#twitch-folders-sort-select')).toBeNull();
+  });
+
+  it('calls onSortOrderChange with the selected value when changed', () => {
+    const onSortOrderChange = vi.fn();
+    renderToggleBar(container, true, vi.fn(), 'viewers', onSortOrderChange);
+
+    const select = container.querySelector(
+      '#twitch-folders-sort-select'
+    ) as HTMLSelectElement;
+    select.value = 'name';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(onSortOrderChange).toHaveBeenCalledWith('name');
+  });
 });
 
 describe('formatViewerCount', () => {

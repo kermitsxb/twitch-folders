@@ -8,3 +8,5 @@ export interface StorageData {
   folders: Folder[];
   assignments: Record<string, string>;
 }
+
+export type SortOrder = 'viewers' | 'name';
