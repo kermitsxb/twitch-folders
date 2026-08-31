@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* shadcn/ui design tokens — dark theme, matching the sidebar's own palette. */
+:root {
+  --background: 240 4% 10%;
+  --foreground: 210 6% 93%;
+  --card: 240 4% 10%;
+  --card-foreground: 210 6% 93%;
+  --popover: 240 4% 10%;
+  --popover-foreground: 210 6% 93%;
+  --primary: 262 83% 74%;
+  --primary-foreground: 240 6% 10%;
+  --secondary: 240 4% 16%;
+  --secondary-foreground: 210 6% 93%;
+  --muted: 240 4% 16%;
+  --muted-foreground: 220 5% 65%;
+  --accent: 240 4% 16%;
+  --accent-foreground: 210 6% 93%;
+  --destructive: 0 63% 51%;
+  --destructive-foreground: 210 6% 93%;
+  --border: 240 4% 22%;
+  --input: 240 4% 22%;
+  --ring: 262 83% 74%;
+  --radius: 0.5rem;
+}
+
+body {
+  @apply bg-background text-foreground;
+  min-width: 260px;
+}
