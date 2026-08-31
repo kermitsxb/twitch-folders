@@ -78,18 +78,25 @@ describe('syncSidebar', () => {
     expect(nativeClickSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('inserts the folders container in place of the native "Chaînes suivies" section, not above unrelated content', async () => {
+  it('inserts the folders container inside the native "Chaînes suivies" section, right under its header', async () => {
     await syncSidebar(document);
 
     const nav = document.getElementById('side-nav') as HTMLElement;
     const nativeSection = document.querySelector('.side-nav-section') as HTMLElement;
+    const nativeHeader = nativeSection.querySelector('.followed-side-nav-header') as HTMLElement;
+    const itemsWrapper = nativeSection.querySelector('.tw-transition-group') as HTMLElement;
 
-    // Right after whatever was already above it (e.g. "Pour vous"/stories)...
+    // The native section (and its header, e.g. "Chaînes suivies" + sort icon)
+    // stays exactly where it was — right after "Pour vous"/stories.
     expect(nav.children[0]?.id).toBe('pour-vous-placeholder');
-    // ...and exactly where the native "Chaînes suivies" section used to sit,
-    // immediately before that now-hidden section.
-    expect(nav.children[1]?.id).toBe('twitch-folders-root');
-    expect(nav.children[2]).toBe(nativeSection);
+    expect(nav.children[1]).toBe(nativeSection);
+
+    // Our container replaces only the flat item list, inside the section,
+    // directly below the native header (which stays visible).
+    const container = document.getElementById('twitch-folders-root') as HTMLElement;
+    expect(container.previousElementSibling).toBe(nativeHeader);
+    expect(container.nextElementSibling).toBe(itemsWrapper);
+    expect(nativeHeader.style.display).not.toBe('none');
   });
 
   it('opens the context menu with the folder list when a channel card is right-clicked', async () => {

@@ -48,17 +48,17 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
     getLanguage(),
   ]);
 
-  const container = createFoldersContainer();
-  if (!container.isConnected) {
-    // Replace the native "Chaînes suivies" section in place, rather than
-    // floating at the very top of the sidebar above unrelated content
-    // (stories, "Pour vous") — this keeps our folders where users expect
-    // the followed-channels list to be.
-    listEl.insertAdjacentElement('beforebegin', container);
-  }
-
   const itemsWrapper = findItemsWrapper(root) ?? listEl;
   const showMoreWrapper = findShowMoreWrapper(root);
+
+  const container = createFoldersContainer();
+  if (!container.isConnected) {
+    // Insert inside the native "Chaînes suivies" section, right where its
+    // flat item list used to be — keeps the native section header (title +
+    // sort icon) visible and in place, rather than hiding the whole section
+    // or floating above unrelated content (stories, "Pour vous").
+    itemsWrapper.insertAdjacentElement('beforebegin', container);
+  }
   const onToggleEnabled = () => {
     void setFoldersEnabled(!enabled)
       .then(() => syncSidebar(root))
