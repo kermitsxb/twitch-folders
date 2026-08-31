@@ -116,6 +116,9 @@ function renderChannelCard(channel: ChannelInfo, ctx: RenderContext): HTMLElemen
 
   const link = document.createElement('a');
   link.href = channel.href;
+  link.title = channel.game
+    ? `${channel.displayName} — ${channel.game}`
+    : channel.displayName;
 
   const avatar = document.createElement('img');
   avatar.src = channel.avatarUrl;

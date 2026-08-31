@@ -160,6 +160,44 @@ describe('sidebar-renderer', () => {
     expect(container.querySelector('.twitch-folders-channel-live')).toBeNull();
   });
 
+  it('sets a hover tooltip with the channel name and game', () => {
+    const groups: FolderGroup[] = [
+      {
+        folder: null,
+        channels: [channel({ login: 'a', displayName: 'A', game: 'Just Chatting' })],
+        liveCount: 0,
+      },
+    ];
+
+    renderGroups(groups, container, {
+      collapsedFolderIds: new Set(),
+      onToggleFolder: vi.fn(),
+      onChannelContextMenu: vi.fn(),
+    });
+
+    const link = container.querySelector('.twitch-folders-channel-card a') as HTMLElement;
+    expect(link.title).toBe('A — Just Chatting');
+  });
+
+  it('sets a hover tooltip with just the channel name when there is no game', () => {
+    const groups: FolderGroup[] = [
+      {
+        folder: null,
+        channels: [channel({ login: 'a', displayName: 'A', game: undefined })],
+        liveCount: 0,
+      },
+    ];
+
+    renderGroups(groups, container, {
+      collapsedFolderIds: new Set(),
+      onToggleFolder: vi.fn(),
+      onChannelContextMenu: vi.fn(),
+    });
+
+    const link = container.querySelector('.twitch-folders-channel-card a') as HTMLElement;
+    expect(link.title).toBe('A');
+  });
+
   it('shows a "Déconnecté(e)" label for an offline channel, matching Twitch\'s own wording', () => {
     const groups: FolderGroup[] = [
       { folder: null, channels: [channel({ login: 'a', isLive: false })], liveCount: 0 },
