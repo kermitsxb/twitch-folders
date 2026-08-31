@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { addFolder, assignChannel, getStorageData } from '../../src/storage';
+import { getFoldersEnabled, setFoldersEnabled } from '../../src/storage/ui-state';
 import * as contextMenu from '../../src/content/context-menu';
 import { syncSidebar } from '../../src/content/sync';
 
@@ -81,5 +82,33 @@ describe('syncSidebar', () => {
 
     const data = await getStorageData();
     expect(data.assignments[login]).toBe(folder.id);
+  });
+
+  it('shows the native list and only the toggle bar when folders are disabled', async () => {
+    await setFoldersEnabled(false);
+
+    const result = await syncSidebar(document);
+    expect(result).toBe(true);
+
+    const itemsWrapper = document.querySelector('.tw-transition-group') as HTMLElement;
+    expect(itemsWrapper.style.display).toBe('');
+    expect(document.querySelectorAll('.twitch-folders-group-header')).toHaveLength(0);
+
+    const toggleBar = document.getElementById('twitch-folders-toggle-bar');
+    expect(toggleBar).not.toBeNull();
+    expect(toggleBar?.textContent).toContain('dossiers');
+  });
+
+  it('re-enables the folders layout when the toggle bar button is clicked', async () => {
+    await setFoldersEnabled(false);
+    await syncSidebar(document);
+
+    const button = document.querySelector('#twitch-folders-toggle-bar button') as HTMLElement;
+    button.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(await getFoldersEnabled()).toBe(true);
+    const itemsWrapper = document.querySelector('.tw-transition-group') as HTMLElement;
+    expect(itemsWrapper.style.display).toBe('none');
   });
 });

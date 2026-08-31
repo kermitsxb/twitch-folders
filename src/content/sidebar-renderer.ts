@@ -21,6 +21,38 @@ export function hideNativeList(nativeListEl: HTMLElement): void {
   nativeListEl.style.display = 'none';
 }
 
+export function showNativeList(nativeListEl: HTMLElement): void {
+  nativeListEl.style.display = '';
+}
+
+const TOGGLE_BAR_ID = 'twitch-folders-toggle-bar';
+
+export function renderToggleBar(
+  container: HTMLElement,
+  enabled: boolean,
+  onToggleEnabled: () => void
+): void {
+  let bar = document.getElementById(TOGGLE_BAR_ID);
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = TOGGLE_BAR_ID;
+    const button = document.createElement('button');
+    button.type = 'button';
+    bar.appendChild(button);
+  }
+
+  const button = bar.querySelector('button') as HTMLButtonElement;
+  // Always reassign via the single-slot `onclick` property (never
+  // addEventListener) so a reused bar never accumulates stale listeners
+  // closing over an earlier sync's callback.
+  button.onclick = onToggleEnabled;
+  button.textContent = enabled ? 'Revenir à la liste native' : 'Activer les dossiers';
+
+  if (container.firstElementChild !== bar) {
+    container.prepend(bar);
+  }
+}
+
 export function renderGroups(groups: FolderGroup[], container: HTMLElement, ctx: RenderContext): void {
   container.replaceChildren();
 

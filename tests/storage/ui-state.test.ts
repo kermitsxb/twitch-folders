@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { getCollapsedFolderIds, setFolderCollapsed } from '../../src/storage/ui-state';
+import {
+  getCollapsedFolderIds,
+  getFoldersEnabled,
+  setFolderCollapsed,
+  setFoldersEnabled,
+} from '../../src/storage/ui-state';
 
 describe('ui-state', () => {
   it('returns an empty set by default', async () => {
@@ -18,5 +23,20 @@ describe('ui-state', () => {
     await setFolderCollapsed('f1', false);
     const ids = await getCollapsedFolderIds();
     expect(ids.has('f1')).toBe(false);
+  });
+
+  it('is enabled by default', async () => {
+    expect(await getFoldersEnabled()).toBe(true);
+  });
+
+  it('persists disabling the folders layout', async () => {
+    await setFoldersEnabled(false);
+    expect(await getFoldersEnabled()).toBe(false);
+  });
+
+  it('persists re-enabling the folders layout', async () => {
+    await setFoldersEnabled(false);
+    await setFoldersEnabled(true);
+    expect(await getFoldersEnabled()).toBe(true);
   });
 });

@@ -4,6 +4,8 @@ import {
   formatViewerCount,
   hideNativeList,
   renderGroups,
+  renderToggleBar,
+  showNativeList,
 } from '../../src/content/sidebar-renderer';
 import type { ChannelInfo, FolderGroup } from '../../src/content/types';
 
@@ -31,6 +33,13 @@ describe('sidebar-renderer', () => {
     const nativeList = document.createElement('div');
     hideNativeList(nativeList);
     expect(nativeList.style.display).toBe('none');
+  });
+
+  it('shows a previously hidden native list element', () => {
+    const nativeList = document.createElement('div');
+    hideNativeList(nativeList);
+    showNativeList(nativeList);
+    expect(nativeList.style.display).toBe('');
   });
 
   it('creates a container with a stable id, reusing an existing one if present', () => {
@@ -171,6 +180,62 @@ describe('sidebar-renderer', () => {
     const cards = container.querySelectorAll('.twitch-folders-channel-card');
     expect(cards[0].classList.contains('twitch-folders-channel-card--offline')).toBe(false);
     expect(cards[1].classList.contains('twitch-folders-channel-card--offline')).toBe(true);
+  });
+});
+
+describe('renderToggleBar', () => {
+  let container: HTMLElement;
+
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    container = document.createElement('div');
+    document.body.appendChild(container);
+  });
+
+  it('inserts a toggle bar as the first child of the container', () => {
+    const other = document.createElement('div');
+    container.appendChild(other);
+
+    renderToggleBar(container, true, vi.fn());
+
+    expect(container.firstElementChild?.id).toBe('twitch-folders-toggle-bar');
+    expect(container.children[1]).toBe(other);
+  });
+
+  it('labels the button to switch to the native list when enabled', () => {
+    renderToggleBar(container, true, vi.fn());
+    const button = container.querySelector('#twitch-folders-toggle-bar button') as HTMLElement;
+    expect(button.textContent).toContain('liste native');
+  });
+
+  it('labels the button to switch to folders when disabled', () => {
+    renderToggleBar(container, false, vi.fn());
+    const button = container.querySelector('#twitch-folders-toggle-bar button') as HTMLElement;
+    expect(button.textContent).toContain('dossiers');
+  });
+
+  it('calls onToggleEnabled when the button is clicked', () => {
+    const onToggleEnabled = vi.fn();
+    renderToggleBar(container, true, onToggleEnabled);
+
+    (container.querySelector('#twitch-folders-toggle-bar button') as HTMLElement).click();
+
+    expect(onToggleEnabled).toHaveBeenCalled();
+  });
+
+  it('reuses the existing bar instead of duplicating it when called again', () => {
+    const firstCallback = vi.fn();
+    const secondCallback = vi.fn();
+    renderToggleBar(container, true, firstCallback);
+    renderToggleBar(container, false, secondCallback);
+
+    expect(container.querySelectorAll('#twitch-folders-toggle-bar')).toHaveLength(1);
+    const button = container.querySelector('#twitch-folders-toggle-bar button') as HTMLElement;
+    expect(button.textContent).toContain('dossiers');
+
+    button.click();
+    expect(firstCallback).not.toHaveBeenCalled();
+    expect(secondCallback).toHaveBeenCalledTimes(1);
   });
 });
 

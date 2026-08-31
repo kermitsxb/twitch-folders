@@ -1,5 +1,10 @@
 import { assignChannel, addFolder, getStorageData } from '../storage';
-import { getCollapsedFolderIds, setFolderCollapsed } from '../storage/ui-state';
+import {
+  getCollapsedFolderIds,
+  getFoldersEnabled,
+  setFolderCollapsed,
+  setFoldersEnabled,
+} from '../storage/ui-state';
 import { groupChannels } from './grouping';
 import { debounce } from './debounce';
 import {
@@ -8,7 +13,13 @@ import {
   findSideNavRoot,
   findItemsWrapper,
 } from './sidebar-scanner';
-import { createFoldersContainer, hideNativeList, renderGroups } from './sidebar-renderer';
+import {
+  createFoldersContainer,
+  hideNativeList,
+  renderGroups,
+  renderToggleBar,
+  showNativeList,
+} from './sidebar-renderer';
 import { showContextMenu } from './context-menu';
 import type { ChannelInfo } from './types';
 
@@ -22,10 +33,12 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
   const listEl = findFollowedSectionContainer(root);
   if (!listEl) return false;
 
-  const [data, collapsedFolderIds] = await Promise.all([getStorageData(), getCollapsedFolderIds()]);
-  const groups = groupChannels(channels, data.folders, data.assignments);
+  const [data, collapsedFolderIds, enabled] = await Promise.all([
+    getStorageData(),
+    getCollapsedFolderIds(),
+    getFoldersEnabled(),
+  ]);
 
-  hideNativeList(findItemsWrapper(root) ?? listEl);
   const container = createFoldersContainer();
   if (!container.isConnected) {
     const sideNav = findSideNavRoot(root);
@@ -35,6 +48,25 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
       listEl.insertAdjacentElement('afterend', container);
     }
   }
+
+  const itemsWrapper = findItemsWrapper(root) ?? listEl;
+  const onToggleEnabled = () => {
+    void setFoldersEnabled(!enabled)
+      .then(() => syncSidebar(root))
+      .catch((error) =>
+        console.error('[Twitch Folders] Échec du basculement du layout', error)
+      );
+  };
+
+  if (!enabled) {
+    showNativeList(itemsWrapper);
+    container.replaceChildren();
+    renderToggleBar(container, false, onToggleEnabled);
+    return true;
+  }
+
+  const groups = groupChannels(channels, data.folders, data.assignments);
+  hideNativeList(itemsWrapper);
 
   renderGroups(groups, container, {
     collapsedFolderIds,
@@ -76,6 +108,8 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
       });
     },
   });
+
+  renderToggleBar(container, true, onToggleEnabled);
 
   return true;
 }

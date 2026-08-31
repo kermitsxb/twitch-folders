@@ -3,6 +3,26 @@
   border-bottom: 1px solid rgba(239, 239, 241, 0.1);
 }
 
+#twitch-folders-toggle-bar {
+  padding: 0 12px 6px;
+}
+
+#twitch-folders-toggle-bar button {
+  width: 100%;
+  background: none;
+  border: 1px solid rgba(239, 239, 241, 0.2);
+  border-radius: 4px;
+  color: #adadb8;
+  font-size: 11px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+#twitch-folders-toggle-bar button:hover {
+  background: #26262c;
+  color: #efeff1;
+}
+
 .twitch-folders-group-header {
   width: 100%;
   text-align: left;

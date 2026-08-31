@@ -12,3 +12,15 @@ export async function setFolderCollapsed(folderId: string, collapsed: boolean): 
   else current.delete(folderId);
   await chrome.storage.local.set({ [COLLAPSED_KEY]: Array.from(current) });
 }
+
+const ENABLED_KEY = 'foldersEnabled';
+
+export async function getFoldersEnabled(): Promise<boolean> {
+  const result = await chrome.storage.local.get(ENABLED_KEY);
+  const enabled = result[ENABLED_KEY] as boolean | undefined;
+  return enabled ?? true;
+}
+
+export async function setFoldersEnabled(enabled: boolean): Promise<void> {
+  await chrome.storage.local.set({ [ENABLED_KEY]: enabled });
+}
