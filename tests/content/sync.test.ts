@@ -73,12 +73,18 @@ describe('syncSidebar', () => {
     expect(nativeClickSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('inserts the folders container as the first child of nav#side-nav, above existing content', async () => {
+  it('inserts the folders container in place of the native "Chaînes suivies" section, not above unrelated content', async () => {
     await syncSidebar(document);
 
     const nav = document.getElementById('side-nav') as HTMLElement;
-    expect(nav.firstElementChild?.id).toBe('twitch-folders-root');
-    expect(nav.children[1]?.id).toBe('pour-vous-placeholder');
+    const nativeSection = document.querySelector('.side-nav-section') as HTMLElement;
+
+    // Right after whatever was already above it (e.g. "Pour vous"/stories)...
+    expect(nav.children[0]?.id).toBe('pour-vous-placeholder');
+    // ...and exactly where the native "Chaînes suivies" section used to sit,
+    // immediately before that now-hidden section.
+    expect(nav.children[1]?.id).toBe('twitch-folders-root');
+    expect(nav.children[2]).toBe(nativeSection);
   });
 
   it('opens the context menu with the folder list when a channel card is right-clicked', async () => {

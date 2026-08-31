@@ -1,8 +1,5 @@
 #twitch-folders-root {
-  /* Extra top clearance: Twitch overlays a fixed/sticky sidebar-collapse
-     button near the top of nav#side-nav, which we prepend into — without
-     this it renders on top of our first row (the toggle bar). */
-  padding: 44px 0 8px;
+  padding: 8px 0;
   border-bottom: 1px solid rgba(239, 239, 241, 0.1);
 }
 

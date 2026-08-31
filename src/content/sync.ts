@@ -12,7 +12,6 @@ import { debounce } from './debounce';
 import {
   scanSidebar,
   findFollowedSectionContainer,
-  findSideNavRoot,
   findItemsWrapper,
   findShowLessButton,
   findShowMoreButton,
@@ -48,12 +47,11 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
 
   const container = createFoldersContainer();
   if (!container.isConnected) {
-    const sideNav = findSideNavRoot(root);
-    if (sideNav) {
-      sideNav.prepend(container);
-    } else {
-      listEl.insertAdjacentElement('afterend', container);
-    }
+    // Replace the native "Chaînes suivies" section in place, rather than
+    // floating at the very top of the sidebar above unrelated content
+    // (stories, "Pour vous") — this keeps our folders where users expect
+    // the followed-channels list to be.
+    listEl.insertAdjacentElement('beforebegin', container);
   }
 
   const itemsWrapper = findItemsWrapper(root) ?? listEl;
