@@ -34,48 +34,18 @@ describe('syncSidebar', () => {
     const itemsWrapper = document.querySelector('.tw-transition-group') as HTMLElement;
     expect(itemsWrapper.style.display).toBe('none');
 
-    const nativeShowMoreWrapper = document.querySelector(
-      '.side-nav-show-more-toggle__button'
-    ) as HTMLElement;
-    expect(nativeShowMoreWrapper.style.display).toBe('none');
-
     const headers = document.querySelectorAll('.twitch-folders-group-header');
     expect(headers[0].textContent).toContain('Speedrun (1)');
   });
 
-  it('renders its own "Afficher plus" control that proxies a click to the native button', async () => {
-    const nativeShowMoreButton = document.querySelector(
-      '[data-test-selector="ShowMore"]'
+  it('leaves the native "Afficher plus"/"Afficher moins" button untouched and visible, and renders no proxy of its own', async () => {
+    await syncSidebar(document);
+
+    const nativeShowMoreWrapper = document.querySelector(
+      '.side-nav-show-more-toggle__button'
     ) as HTMLElement;
-    const nativeClickSpy = vi.fn();
-    nativeShowMoreButton.addEventListener('click', nativeClickSpy);
-
-    await syncSidebar(document);
-
-    const ownControl = document.getElementById('twitch-folders-show-more') as HTMLElement;
-    expect(ownControl).not.toBeNull();
-    expect(ownControl.textContent).toContain('Afficher plus');
-
-    ownControl.click();
-    expect(nativeClickSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('shows "Afficher moins" instead once the native list is expanded', async () => {
-    const wrapper = document.querySelector('.side-nav-show-more-toggle__button') as HTMLElement;
-    const nativeShowLessButton = document.createElement('button');
-    nativeShowLessButton.setAttribute('data-test-selector', 'ShowLess');
-    nativeShowLessButton.textContent = 'Afficher moins';
-    const nativeClickSpy = vi.fn();
-    nativeShowLessButton.addEventListener('click', nativeClickSpy);
-    wrapper.appendChild(nativeShowLessButton);
-
-    await syncSidebar(document);
-
-    const ownControl = document.getElementById('twitch-folders-show-more') as HTMLElement;
-    expect(ownControl.textContent).toContain('Afficher moins');
-
-    ownControl.click();
-    expect(nativeClickSpy).toHaveBeenCalledTimes(1);
+    expect(nativeShowMoreWrapper.style.display).not.toBe('none');
+    expect(document.getElementById('twitch-folders-show-more')).toBeNull();
   });
 
   it('inserts the folders container inside the native "Chaînes suivies" section, right under its header', async () => {

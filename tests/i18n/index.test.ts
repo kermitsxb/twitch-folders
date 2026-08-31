@@ -15,7 +15,7 @@ describe('t', () => {
   });
 
   it('returns a different string per language for the same key', () => {
-    const values = new Set(LANGUAGES.map((lang) => t('showMore', lang)));
+    const values = new Set(LANGUAGES.map((lang) => t('noFolder', lang)));
     expect(values.size).toBe(LANGUAGES.length);
   });
 });

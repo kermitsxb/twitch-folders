@@ -8,9 +8,6 @@ export const SELECTORS = {
   viewerCount: '[data-a-target="side-nav-live-status"] [aria-hidden="true"]',
   avatar: 'img',
   itemsWrapper: '.tw-transition-group',
-  showMoreButton: '[data-test-selector="ShowMore"]',
-  showLessButton: '[data-test-selector="ShowLess"]',
-  showMoreWrapper: '.side-nav-show-more-toggle__button',
 } as const;
 
 export function scanSidebar(root: ParentNode): ChannelInfo[] | null {
@@ -67,20 +64,6 @@ export function findItemsWrapper(root: ParentNode): HTMLElement | null {
   const firstItem = root.querySelector(SELECTORS.channelItem);
   if (!firstItem) return null;
   return firstItem.closest<HTMLElement>(SELECTORS.itemsWrapper);
-}
-
-export function findShowMoreWrapper(root: ParentNode): HTMLElement | null {
-  const container = findFollowedSectionContainer(root);
-  if (!container) return null;
-  return container.querySelector<HTMLElement>(SELECTORS.showMoreWrapper);
-}
-
-export function findShowMoreButton(root: ParentNode): HTMLElement | null {
-  return findShowMoreWrapper(root)?.querySelector<HTMLElement>(SELECTORS.showMoreButton) ?? null;
-}
-
-export function findShowLessButton(root: ParentNode): HTMLElement | null {
-  return findShowMoreWrapper(root)?.querySelector<HTMLElement>(SELECTORS.showLessButton) ?? null;
 }
 
 function parseViewerCount(text: string): number | undefined {

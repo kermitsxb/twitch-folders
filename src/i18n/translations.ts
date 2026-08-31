@@ -6,8 +6,6 @@ export type TranslationKey =
   | 'showFolders'
   | 'sortByViewers'
   | 'sortByName'
-  | 'showMore'
-  | 'showLess'
   | 'offline'
   | 'newFolderMenuItem'
   | 'removeFromFolder'
@@ -25,8 +23,6 @@ export const translations: Record<Language, Record<TranslationKey, string>> = {
     showFolders: 'Activer les dossiers',
     sortByViewers: 'Trier par viewers',
     sortByName: 'Trier par nom',
-    showMore: 'Afficher plus',
-    showLess: 'Afficher moins',
     offline: 'Déconnecté(e)',
     newFolderMenuItem: 'Nouveau dossier…',
     removeFromFolder: 'Retirer du dossier',
@@ -43,8 +39,6 @@ export const translations: Record<Language, Record<TranslationKey, string>> = {
     showFolders: 'Enable folders',
     sortByViewers: 'Sort by viewers',
     sortByName: 'Sort by name',
-    showMore: 'Show more',
-    showLess: 'Show less',
     offline: 'Offline',
     newFolderMenuItem: 'New folder…',
     removeFromFolder: 'Remove from folder',
@@ -61,8 +55,6 @@ export const translations: Record<Language, Record<TranslationKey, string>> = {
     showFolders: 'Ordner aktivieren',
     sortByViewers: 'Nach Zuschauern sortieren',
     sortByName: 'Nach Name sortieren',
-    showMore: 'Mehr anzeigen',
-    showLess: 'Weniger anzeigen',
     offline: 'Offline',
     newFolderMenuItem: 'Neuer Ordner…',
     removeFromFolder: 'Aus Ordner entfernen',
@@ -79,8 +71,6 @@ export const translations: Record<Language, Record<TranslationKey, string>> = {
     showFolders: 'Attiva cartelle',
     sortByViewers: 'Ordina per spettatori',
     sortByName: 'Ordina per nome',
-    showMore: 'Mostra altro',
-    showLess: 'Mostra meno',
     offline: 'Offline',
     newFolderMenuItem: 'Nuova cartella…',
     removeFromFolder: 'Rimuovi dalla cartella',
@@ -97,8 +87,6 @@ export const translations: Record<Language, Record<TranslationKey, string>> = {
     showFolders: 'Activar carpetas',
     sortByViewers: 'Ordenar por espectadores',
     sortByName: 'Ordenar por nombre',
-    showMore: 'Mostrar más',
-    showLess: 'Mostrar menos',
     offline: 'Desconectado(a)',
     newFolderMenuItem: 'Nueva carpeta…',
     removeFromFolder: 'Quitar de la carpeta',

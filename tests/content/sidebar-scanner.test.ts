@@ -5,9 +5,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   findFollowedSectionContainer,
   findItemsWrapper,
-  findShowLessButton,
-  findShowMoreButton,
-  findShowMoreWrapper,
   findSideNavRoot,
   scanSidebar,
 } from '../../src/content/sidebar-scanner';
@@ -144,42 +141,5 @@ describe('findSideNavRoot', () => {
   it('returns null when there is no nav#side-nav element', () => {
     document.body.innerHTML = '<div>nothing</div>';
     expect(findSideNavRoot(document)).toBeNull();
-  });
-});
-
-describe('findShowMoreWrapper / findShowMoreButton / findShowLessButton', () => {
-  beforeEach(() => {
-    document.body.innerHTML = '';
-  });
-
-  it('finds the show-more wrapper and button in the fixture (collapsed state)', () => {
-    document.body.innerHTML = fixtureHtml;
-    const wrapper = findShowMoreWrapper(document);
-    expect(wrapper).not.toBeNull();
-    expect(wrapper?.classList.contains('side-nav-show-more-toggle__button')).toBe(true);
-
-    const showMore = findShowMoreButton(document);
-    expect(showMore).not.toBeNull();
-    expect(showMore?.textContent).toContain('Afficher plus');
-
-    expect(findShowLessButton(document)).toBeNull();
-  });
-
-  it('finds the show-less button once expanded', () => {
-    document.body.innerHTML = fixtureHtml;
-    const wrapper = document.querySelector('.side-nav-show-more-toggle__button') as HTMLElement;
-    const showLessButton = document.createElement('button');
-    showLessButton.setAttribute('data-test-selector', 'ShowLess');
-    showLessButton.textContent = 'Afficher moins';
-    wrapper.appendChild(showLessButton);
-
-    expect(findShowLessButton(document)).toBe(showLessButton);
-  });
-
-  it('returns null for all three when there are no followed channels', () => {
-    document.body.innerHTML = '<div>nothing</div>';
-    expect(findShowMoreWrapper(document)).toBeNull();
-    expect(findShowMoreButton(document)).toBeNull();
-    expect(findShowLessButton(document)).toBeNull();
   });
 });

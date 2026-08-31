@@ -11,19 +11,11 @@ import {
 } from '../storage/ui-state';
 import { groupChannels } from './grouping';
 import { debounce } from './debounce';
-import {
-  scanSidebar,
-  findFollowedSectionContainer,
-  findItemsWrapper,
-  findShowLessButton,
-  findShowMoreButton,
-  findShowMoreWrapper,
-} from './sidebar-scanner';
+import { scanSidebar, findFollowedSectionContainer, findItemsWrapper } from './sidebar-scanner';
 import {
   createFoldersContainer,
   hideNativeList,
   renderGroups,
-  renderShowMoreControl,
   renderToggleBar,
   showNativeList,
 } from './sidebar-renderer';
@@ -49,7 +41,6 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
   ]);
 
   const itemsWrapper = findItemsWrapper(root) ?? listEl;
-  const showMoreWrapper = findShowMoreWrapper(root);
 
   const container = createFoldersContainer();
   if (!container.isConnected) {
@@ -69,7 +60,6 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
 
   if (!enabled) {
     showNativeList(itemsWrapper);
-    if (showMoreWrapper) showNativeList(showMoreWrapper);
     container.replaceChildren();
     renderToggleBar(container, false, onToggleEnabled, undefined, undefined, language);
     return true;
@@ -77,7 +67,6 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
 
   const groups = groupChannels(channels, data.folders, data.assignments, sortOrder);
   hideNativeList(itemsWrapper);
-  if (showMoreWrapper) hideNativeList(showMoreWrapper);
 
   renderGroups(groups, container, {
     collapsedFolderIds,
@@ -132,16 +121,6 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
         .then(() => syncSidebar(root))
         .catch((error) => console.error('[Twitch Folders] Échec du changement de tri', error));
     },
-    language
-  );
-
-  const showLessButton = findShowLessButton(root);
-  const showMoreButton = showLessButton ? null : findShowMoreButton(root);
-  const proxiedButton = showLessButton ?? showMoreButton;
-  renderShowMoreControl(
-    container,
-    showLessButton ? 'less' : showMoreButton ? 'more' : null,
-    () => proxiedButton?.click(),
     language
   );
 

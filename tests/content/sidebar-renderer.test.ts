@@ -4,7 +4,6 @@ import {
   formatViewerCount,
   hideNativeList,
   renderGroups,
-  renderShowMoreControl,
   renderToggleBar,
   showNativeList,
 } from '../../src/content/sidebar-renderer';
@@ -349,64 +348,6 @@ describe('renderToggleBar', () => {
     const options = container.querySelectorAll('#twitch-folders-sort-select option');
     expect(options[0].textContent).toBe('Nach Zuschauern sortieren');
     expect(options[1].textContent).toBe('Nach Name sortieren');
-  });
-});
-
-describe('renderShowMoreControl', () => {
-  let container: HTMLElement;
-
-  beforeEach(() => {
-    document.body.innerHTML = '';
-    container = document.createElement('div');
-    document.body.appendChild(container);
-  });
-
-  it('renders an "Afficher plus" button appended to the container when mode is "more"', () => {
-    const other = document.createElement('div');
-    container.appendChild(other);
-
-    renderShowMoreControl(container, 'more', vi.fn());
-
-    const el = document.getElementById('twitch-folders-show-more');
-    expect(el).not.toBeNull();
-    expect(el?.textContent).toContain('Afficher plus');
-    expect(container.lastElementChild).toBe(el);
-  });
-
-  it('renders an "Afficher moins" button when mode is "less"', () => {
-    renderShowMoreControl(container, 'less', vi.fn());
-
-    const el = document.getElementById('twitch-folders-show-more');
-    expect(el?.textContent).toContain('Afficher moins');
-  });
-
-  it('renders nothing when mode is null', () => {
-    renderShowMoreControl(container, null, vi.fn());
-    expect(document.getElementById('twitch-folders-show-more')).toBeNull();
-  });
-
-  it('removes a previously rendered button when mode becomes null', () => {
-    renderShowMoreControl(container, 'more', vi.fn());
-    renderShowMoreControl(container, null, vi.fn());
-    expect(document.getElementById('twitch-folders-show-more')).toBeNull();
-  });
-
-  it('calls onClick when clicked, without accumulating stale listeners on reuse', () => {
-    const firstCallback = vi.fn();
-    const secondCallback = vi.fn();
-    renderShowMoreControl(container, 'more', firstCallback);
-    renderShowMoreControl(container, 'less', secondCallback);
-
-    (document.getElementById('twitch-folders-show-more') as HTMLElement).click();
-
-    expect(firstCallback).not.toHaveBeenCalled();
-    expect(secondCallback).toHaveBeenCalledTimes(1);
-  });
-
-  it('translates the button label per the given language', () => {
-    renderShowMoreControl(container, 'more', vi.fn(), 'es');
-    const el = document.getElementById('twitch-folders-show-more');
-    expect(el?.textContent).toBe('Mostrar más');
   });
 });
 
