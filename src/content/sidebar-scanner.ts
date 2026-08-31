@@ -5,10 +5,12 @@ export const SELECTORS = {
   followedSection: '.side-nav-section',
   displayName: '[data-a-target="side-nav-title"]',
   game: '.side-nav-card__metadata p',
-  liveStatus: '[data-a-target="side-nav-live-status"]',
   viewerCount: '[data-a-target="side-nav-live-status"] [aria-hidden="true"]',
   avatar: 'img',
   itemsWrapper: '.tw-transition-group',
+  showMoreButton: '[data-test-selector="ShowMore"]',
+  showLessButton: '[data-test-selector="ShowLess"]',
+  showMoreWrapper: '.side-nav-show-more-toggle__button',
 } as const;
 
 export function scanSidebar(root: ParentNode): ChannelInfo[] | null {
@@ -31,14 +33,17 @@ export function scanSidebar(root: ParentNode): ChannelInfo[] | null {
 
     const avatarEl = item.querySelector<HTMLImageElement>(SELECTORS.avatar);
     const gameEl = item.querySelector(SELECTORS.game);
-    const liveStatusEl = item.querySelector(SELECTORS.liveStatus);
     const viewerEl = item.querySelector(SELECTORS.viewerCount);
 
     channels.push({
       login,
       displayName: nameEl.textContent?.trim() ?? login,
       avatarUrl: avatarEl?.getAttribute('src') ?? '',
-      isLive: liveStatusEl !== null,
+      // Offline followed channels DO carry a [data-a-target="side-nav-live-status"]
+      // element too — it just contains a plain "Déconnecté(e)" text instead of the
+      // live indicator dot + viewer count. So liveness must be derived from the
+      // viewer-count element specifically, not merely the wrapper's presence.
+      isLive: viewerEl !== null,
       game: gameEl?.textContent?.trim() || undefined,
       viewers: viewerEl ? parseViewerCount(viewerEl.textContent ?? '') : undefined,
       href,
