@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   getCollapsedFolderIds,
   getFoldersEnabled,
+  getLanguage,
   getSortOrder,
   setFolderCollapsed,
   setFoldersEnabled,
+  setLanguage,
   setSortOrder,
 } from '../../src/storage/ui-state';
 
@@ -55,5 +57,14 @@ describe('ui-state', () => {
     await setSortOrder('name');
     await setSortOrder('viewers');
     expect(await getSortOrder()).toBe('viewers');
+  });
+
+  it('defaults to French', async () => {
+    expect(await getLanguage()).toBe('fr');
+  });
+
+  it('persists switching the language', async () => {
+    await setLanguage('de');
+    expect(await getLanguage()).toBe('de');
   });
 });

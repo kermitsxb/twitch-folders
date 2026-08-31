@@ -1,4 +1,5 @@
-import type { SortOrder } from '../storage/types';
+import { t } from '../i18n';
+import type { Language, SortOrder } from '../storage/types';
 import type { ChannelInfo, FolderGroup } from './types';
 
 export const ROOT_CONTAINER_ID = 'twitch-folders-root';
@@ -7,6 +8,7 @@ export interface RenderContext {
   collapsedFolderIds: Set<string>;
   onToggleFolder: (folderId: string) => void;
   onChannelContextMenu: (channel: ChannelInfo, event: MouseEvent) => void;
+  language?: Language;
 }
 
 export function createFoldersContainer(): HTMLElement {
@@ -34,7 +36,8 @@ export function renderToggleBar(
   enabled: boolean,
   onToggleEnabled: () => void,
   sortOrder?: SortOrder,
-  onSortOrderChange?: (order: SortOrder) => void
+  onSortOrderChange?: (order: SortOrder) => void,
+  language: Language = 'fr'
 ): void {
   let bar = document.getElementById(TOGGLE_BAR_ID);
   if (!bar) {
@@ -50,7 +53,9 @@ export function renderToggleBar(
   // addEventListener) so a reused bar never accumulates stale listeners
   // closing over an earlier sync's callback.
   button.onclick = onToggleEnabled;
-  button.textContent = enabled ? 'Revenir à la liste native' : 'Activer les dossiers';
+  button.textContent = enabled
+    ? t('showNativeList', language)
+    : t('showFolders', language);
 
   let select = bar.querySelector<HTMLSelectElement>(`#${SORT_SELECT_ID}`);
   if (enabled && onSortOrderChange) {
@@ -59,14 +64,14 @@ export function renderToggleBar(
       select.id = SORT_SELECT_ID;
       const viewersOption = document.createElement('option');
       viewersOption.value = 'viewers';
-      viewersOption.textContent = 'Trier par viewers';
       const nameOption = document.createElement('option');
       nameOption.value = 'name';
-      nameOption.textContent = 'Trier par nom';
       select.append(viewersOption, nameOption);
       bar.appendChild(select);
     }
     const sortSelect = select;
+    sortSelect.options[0].textContent = t('sortByViewers', language);
+    sortSelect.options[1].textContent = t('sortByName', language);
     sortSelect.value = sortOrder ?? 'viewers';
     sortSelect.onchange = () => onSortOrderChange(sortSelect.value as SortOrder);
   } else if (select) {
@@ -80,6 +85,7 @@ export function renderToggleBar(
 
 export function renderGroups(groups: FolderGroup[], container: HTMLElement, ctx: RenderContext): void {
   container.replaceChildren();
+  const language = ctx.language ?? 'fr';
 
   for (const group of groups) {
     const section = document.createElement('section');
@@ -88,7 +94,7 @@ export function renderGroups(groups: FolderGroup[], container: HTMLElement, ctx:
     const header = document.createElement('button');
     header.type = 'button';
     header.className = 'twitch-folders-group-header';
-    const label = group.folder ? group.folder.name : 'Sans dossier';
+    const label = group.folder ? group.folder.name : t('noFolder', language);
     const folderId = group.folder ? group.folder.id : '__unassigned__';
     const collapsed = ctx.collapsedFolderIds.has(folderId);
     header.textContent = `${collapsed ? '▶' : '▼'} ${label} (${group.liveCount})`;
@@ -99,7 +105,7 @@ export function renderGroups(groups: FolderGroup[], container: HTMLElement, ctx:
       const list = document.createElement('ul');
       list.className = 'twitch-folders-channel-list';
       for (const channel of group.channels) {
-        list.appendChild(renderChannelCard(channel, ctx));
+        list.appendChild(renderChannelCard(channel, ctx, language));
       }
       section.appendChild(list);
     }
@@ -108,7 +114,11 @@ export function renderGroups(groups: FolderGroup[], container: HTMLElement, ctx:
   }
 }
 
-function renderChannelCard(channel: ChannelInfo, ctx: RenderContext): HTMLElement {
+function renderChannelCard(
+  channel: ChannelInfo,
+  ctx: RenderContext,
+  language: Language
+): HTMLElement {
   const item = document.createElement('li');
   item.className = channel.isLive
     ? 'twitch-folders-channel-card'
@@ -156,7 +166,7 @@ function renderChannelCard(channel: ChannelInfo, ctx: RenderContext): HTMLElemen
     // side-nav-card__live-status element.
     const offlineLabel = document.createElement('span');
     offlineLabel.className = 'twitch-folders-channel-offline-label';
-    offlineLabel.textContent = 'Déconnecté(e)';
+    offlineLabel.textContent = t('offline', language);
     link.appendChild(offlineLabel);
   }
 
@@ -176,7 +186,8 @@ const SHOW_MORE_ID = 'twitch-folders-show-more';
 export function renderShowMoreControl(
   container: HTMLElement,
   mode: ShowMoreMode,
-  onClick: () => void
+  onClick: () => void,
+  language: Language = 'fr'
 ): void {
   const existing = document.getElementById(SHOW_MORE_ID);
   if (mode === null) {
@@ -190,7 +201,7 @@ export function renderShowMoreControl(
     button.id = SHOW_MORE_ID;
     button.type = 'button';
   }
-  button.textContent = mode === 'more' ? 'Afficher plus' : 'Afficher moins';
+  button.textContent = mode === 'more' ? t('showMore', language) : t('showLess', language);
   // Single-slot onclick (never addEventListener) so a reused button never
   // accumulates stale listeners closing over an earlier sync's callback.
   button.onclick = onClick;

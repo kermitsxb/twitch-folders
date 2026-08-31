@@ -1,4 +1,5 @@
-import type { Folder } from '../storage/types';
+import { t } from '../i18n';
+import type { Folder, Language } from '../storage/types';
 
 export interface ContextMenuOptions {
   folders: Folder[];
@@ -6,12 +7,14 @@ export interface ContextMenuOptions {
   onSelectFolder: (folderId: string) => void;
   onCreateFolder: () => void;
   onRemoveFromFolder: () => void;
+  language?: Language;
 }
 
 const MENU_ID = 'twitch-folders-context-menu';
 
 export function showContextMenu(x: number, y: number, options: ContextMenuOptions): void {
   closeContextMenu();
+  const language = options.language ?? 'fr';
 
   const menu = document.createElement('div');
   menu.id = MENU_ID;
@@ -33,7 +36,7 @@ export function showContextMenu(x: number, y: number, options: ContextMenuOption
   }
 
   const createItem = document.createElement('li');
-  createItem.textContent = 'Nouveau dossier…';
+  createItem.textContent = t('newFolderMenuItem', language);
   createItem.addEventListener('click', () => {
     options.onCreateFolder();
     closeContextMenu();
@@ -42,7 +45,7 @@ export function showContextMenu(x: number, y: number, options: ContextMenuOption
 
   if (options.currentFolderId !== null) {
     const removeItem = document.createElement('li');
-    removeItem.textContent = 'Retirer du dossier';
+    removeItem.textContent = t('removeFromFolder', language);
     removeItem.addEventListener('click', () => {
       options.onRemoveFromFolder();
       closeContextMenu();

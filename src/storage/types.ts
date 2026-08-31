@@ -10,3 +10,5 @@ export interface StorageData {
 }
 
 export type SortOrder = 'viewers' | 'name';
+
+export type Language = 'fr' | 'en' | 'de' | 'it' | 'es';

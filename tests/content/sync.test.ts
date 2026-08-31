@@ -2,7 +2,12 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { addFolder, assignChannel, getStorageData } from '../../src/storage';
-import { getFoldersEnabled, getSortOrder, setFoldersEnabled } from '../../src/storage/ui-state';
+import {
+  getFoldersEnabled,
+  getSortOrder,
+  setFoldersEnabled,
+  setLanguage,
+} from '../../src/storage/ui-state';
 import * as contextMenu from '../../src/content/context-menu';
 import { syncSidebar } from '../../src/content/sync';
 
@@ -170,5 +175,19 @@ describe('syncSidebar', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(await getSortOrder()).toBe('name');
+  });
+
+  it('renders in the currently selected language', async () => {
+    await setLanguage('en');
+
+    await syncSidebar(document);
+
+    const toggleButton = document.querySelector(
+      '#twitch-folders-toggle-bar button'
+    ) as HTMLElement;
+    expect(toggleButton.textContent).toBe('Back to native list');
+
+    const header = document.querySelector('.twitch-folders-group-header') as HTMLElement;
+    expect(header.textContent).toContain('No folder');
   });
 });

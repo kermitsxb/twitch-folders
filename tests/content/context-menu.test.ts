@@ -76,4 +76,19 @@ describe('context-menu', () => {
 
     expect(document.querySelectorAll('#twitch-folders-context-menu')).toHaveLength(1);
   });
+
+  it('translates its items per the given language', () => {
+    showContextMenu(0, 0, {
+      folders,
+      currentFolderId: 'f1',
+      onSelectFolder: vi.fn(),
+      onCreateFolder: vi.fn(),
+      onRemoveFromFolder: vi.fn(),
+      language: 'en',
+    });
+
+    const items = document.querySelectorAll('#twitch-folders-context-menu li');
+    expect(items[items.length - 2].textContent).toBe('New folder…');
+    expect(items[items.length - 1].textContent).toBe('Remove from folder');
+  });
 });

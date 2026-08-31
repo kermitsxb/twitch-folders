@@ -1,7 +1,9 @@
 import { assignChannel, addFolder, getStorageData } from '../storage';
+import { t } from '../i18n';
 import {
   getCollapsedFolderIds,
   getFoldersEnabled,
+  getLanguage,
   getSortOrder,
   setFolderCollapsed,
   setFoldersEnabled,
@@ -38,11 +40,12 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
   const listEl = findFollowedSectionContainer(root);
   if (!listEl) return false;
 
-  const [data, collapsedFolderIds, enabled, sortOrder] = await Promise.all([
+  const [data, collapsedFolderIds, enabled, sortOrder, language] = await Promise.all([
     getStorageData(),
     getCollapsedFolderIds(),
     getFoldersEnabled(),
     getSortOrder(),
+    getLanguage(),
   ]);
 
   const container = createFoldersContainer();
@@ -68,7 +71,7 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
     showNativeList(itemsWrapper);
     if (showMoreWrapper) showNativeList(showMoreWrapper);
     container.replaceChildren();
-    renderToggleBar(container, false, onToggleEnabled);
+    renderToggleBar(container, false, onToggleEnabled, undefined, undefined, language);
     return true;
   }
 
@@ -78,6 +81,7 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
 
   renderGroups(groups, container, {
     collapsedFolderIds,
+    language,
     onToggleFolder: (folderId) => {
       void setFolderCollapsed(folderId, !collapsedFolderIds.has(folderId))
         .then(() => syncSidebar(root))
@@ -90,6 +94,7 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
       showContextMenu(event.clientX, event.clientY, {
         folders: data.folders,
         currentFolderId,
+        language,
         onSelectFolder: (folderId) => {
           void assignChannel(channel.login, folderId)
             .then(() => syncSidebar(root))
@@ -105,7 +110,7 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
             );
         },
         onCreateFolder: () => {
-          const name = window.prompt('Nom du nouveau dossier ?');
+          const name = window.prompt(t('newFolderPrompt', language));
           if (!name) return;
           void addFolder(name)
             .then((folder) => assignChannel(channel.login, folder.id).then(() => syncSidebar(root)))
@@ -117,11 +122,18 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
     },
   });
 
-  renderToggleBar(container, true, onToggleEnabled, sortOrder, (newOrder) => {
-    void setSortOrder(newOrder)
-      .then(() => syncSidebar(root))
-      .catch((error) => console.error('[Twitch Folders] Échec du changement de tri', error));
-  });
+  renderToggleBar(
+    container,
+    true,
+    onToggleEnabled,
+    sortOrder,
+    (newOrder) => {
+      void setSortOrder(newOrder)
+        .then(() => syncSidebar(root))
+        .catch((error) => console.error('[Twitch Folders] Échec du changement de tri', error));
+    },
+    language
+  );
 
   const showLessButton = findShowLessButton(root);
   const showMoreButton = showLessButton ? null : findShowMoreButton(root);
@@ -129,7 +141,8 @@ export async function syncSidebar(root: ParentNode): Promise<boolean> {
   renderShowMoreControl(
     container,
     showLessButton ? 'less' : showMoreButton ? 'more' : null,
-    () => proxiedButton?.click()
+    () => proxiedButton?.click(),
+    language
   );
 
   return true;

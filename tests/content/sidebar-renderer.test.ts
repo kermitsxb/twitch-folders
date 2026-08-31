@@ -214,6 +214,24 @@ describe('sidebar-renderer', () => {
     expect(label?.textContent).toBe('Déconnecté(e)');
   });
 
+  it('translates the "Sans dossier" label and offline label per the given language', () => {
+    const groups: FolderGroup[] = [
+      { folder: null, channels: [channel({ login: 'a', isLive: false })], liveCount: 0 },
+    ];
+
+    renderGroups(groups, container, {
+      collapsedFolderIds: new Set(),
+      onToggleFolder: vi.fn(),
+      onChannelContextMenu: vi.fn(),
+      language: 'en',
+    });
+
+    const header = container.querySelector('.twitch-folders-group-header') as HTMLElement;
+    expect(header.textContent).toContain('No folder');
+    const label = container.querySelector('.twitch-folders-channel-offline-label');
+    expect(label?.textContent).toBe('Offline');
+  });
+
   it('marks an offline channel card with a modifier class, and a live one without it', () => {
     const groups: FolderGroup[] = [
       {
@@ -321,6 +339,17 @@ describe('renderToggleBar', () => {
 
     expect(onSortOrderChange).toHaveBeenCalledWith('name');
   });
+
+  it('translates the toggle button label and sort options per the given language', () => {
+    renderToggleBar(container, true, vi.fn(), 'viewers', vi.fn(), 'de');
+
+    const button = container.querySelector('#twitch-folders-toggle-bar button') as HTMLElement;
+    expect(button.textContent).toBe('Zur nativen Liste zurückkehren');
+
+    const options = container.querySelectorAll('#twitch-folders-sort-select option');
+    expect(options[0].textContent).toBe('Nach Zuschauern sortieren');
+    expect(options[1].textContent).toBe('Nach Name sortieren');
+  });
 });
 
 describe('renderShowMoreControl', () => {
@@ -372,6 +401,12 @@ describe('renderShowMoreControl', () => {
 
     expect(firstCallback).not.toHaveBeenCalled();
     expect(secondCallback).toHaveBeenCalledTimes(1);
+  });
+
+  it('translates the button label per the given language', () => {
+    renderShowMoreControl(container, 'more', vi.fn(), 'es');
+    const el = document.getElementById('twitch-folders-show-more');
+    expect(el?.textContent).toBe('Mostrar más');
   });
 });
 

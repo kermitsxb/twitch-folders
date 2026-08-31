@@ -1,4 +1,4 @@
-import type { SortOrder } from './types';
+import type { Language, SortOrder } from './types';
 
 const COLLAPSED_KEY = 'collapsedFolderIds';
 
@@ -37,4 +37,16 @@ export async function getSortOrder(): Promise<SortOrder> {
 
 export async function setSortOrder(order: SortOrder): Promise<void> {
   await chrome.storage.local.set({ [SORT_ORDER_KEY]: order });
+}
+
+const LANGUAGE_KEY = 'language';
+
+export async function getLanguage(): Promise<Language> {
+  const result = await chrome.storage.local.get(LANGUAGE_KEY);
+  const language = result[LANGUAGE_KEY] as Language | undefined;
+  return language ?? 'fr';
+}
+
+export async function setLanguage(language: Language): Promise<void> {
+  await chrome.storage.local.set({ [LANGUAGE_KEY]: language });
 }
