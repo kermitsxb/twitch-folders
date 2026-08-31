@@ -4,6 +4,7 @@ import {
   formatViewerCount,
   hideNativeList,
   renderGroups,
+  renderShowMoreControl,
   renderToggleBar,
   showNativeList,
 } from '../../src/content/sidebar-renderer';
@@ -159,6 +160,22 @@ describe('sidebar-renderer', () => {
     expect(container.querySelector('.twitch-folders-channel-live')).toBeNull();
   });
 
+  it('shows a "Déconnecté(e)" label for an offline channel, matching Twitch\'s own wording', () => {
+    const groups: FolderGroup[] = [
+      { folder: null, channels: [channel({ login: 'a', isLive: false })], liveCount: 0 },
+    ];
+
+    renderGroups(groups, container, {
+      collapsedFolderIds: new Set(),
+      onToggleFolder: vi.fn(),
+      onChannelContextMenu: vi.fn(),
+    });
+
+    const label = container.querySelector('.twitch-folders-channel-offline-label');
+    expect(label).not.toBeNull();
+    expect(label?.textContent).toBe('Déconnecté(e)');
+  });
+
   it('marks an offline channel card with a modifier class, and a live one without it', () => {
     const groups: FolderGroup[] = [
       {
@@ -265,6 +282,58 @@ describe('renderToggleBar', () => {
     select.dispatchEvent(new Event('change', { bubbles: true }));
 
     expect(onSortOrderChange).toHaveBeenCalledWith('name');
+  });
+});
+
+describe('renderShowMoreControl', () => {
+  let container: HTMLElement;
+
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    container = document.createElement('div');
+    document.body.appendChild(container);
+  });
+
+  it('renders an "Afficher plus" button appended to the container when mode is "more"', () => {
+    const other = document.createElement('div');
+    container.appendChild(other);
+
+    renderShowMoreControl(container, 'more', vi.fn());
+
+    const el = document.getElementById('twitch-folders-show-more');
+    expect(el).not.toBeNull();
+    expect(el?.textContent).toContain('Afficher plus');
+    expect(container.lastElementChild).toBe(el);
+  });
+
+  it('renders an "Afficher moins" button when mode is "less"', () => {
+    renderShowMoreControl(container, 'less', vi.fn());
+
+    const el = document.getElementById('twitch-folders-show-more');
+    expect(el?.textContent).toContain('Afficher moins');
+  });
+
+  it('renders nothing when mode is null', () => {
+    renderShowMoreControl(container, null, vi.fn());
+    expect(document.getElementById('twitch-folders-show-more')).toBeNull();
+  });
+
+  it('removes a previously rendered button when mode becomes null', () => {
+    renderShowMoreControl(container, 'more', vi.fn());
+    renderShowMoreControl(container, null, vi.fn());
+    expect(document.getElementById('twitch-folders-show-more')).toBeNull();
+  });
+
+  it('calls onClick when clicked, without accumulating stale listeners on reuse', () => {
+    const firstCallback = vi.fn();
+    const secondCallback = vi.fn();
+    renderShowMoreControl(container, 'more', firstCallback);
+    renderShowMoreControl(container, 'less', secondCallback);
+
+    (document.getElementById('twitch-folders-show-more') as HTMLElement).click();
+
+    expect(firstCallback).not.toHaveBeenCalled();
+    expect(secondCallback).toHaveBeenCalledTimes(1);
   });
 });
 

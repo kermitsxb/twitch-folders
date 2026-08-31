@@ -148,6 +148,13 @@ function renderChannelCard(channel: ChannelInfo, ctx: RenderContext): HTMLElemen
       live.appendChild(document.createTextNode(formatViewerCount(channel.viewers)));
     }
     link.appendChild(live);
+  } else {
+    // Matches Twitch's own wording for an offline followed channel's
+    // side-nav-card__live-status element.
+    const offlineLabel = document.createElement('span');
+    offlineLabel.className = 'twitch-folders-channel-offline-label';
+    offlineLabel.textContent = 'Déconnecté(e)';
+    link.appendChild(offlineLabel);
   }
 
   item.appendChild(link);
@@ -157,6 +164,37 @@ function renderChannelCard(channel: ChannelInfo, ctx: RenderContext): HTMLElemen
   });
 
   return item;
+}
+
+export type ShowMoreMode = 'more' | 'less' | null;
+
+const SHOW_MORE_ID = 'twitch-folders-show-more';
+
+export function renderShowMoreControl(
+  container: HTMLElement,
+  mode: ShowMoreMode,
+  onClick: () => void
+): void {
+  const existing = document.getElementById(SHOW_MORE_ID);
+  if (mode === null) {
+    existing?.remove();
+    return;
+  }
+
+  let button = existing as HTMLButtonElement | null;
+  if (!button) {
+    button = document.createElement('button');
+    button.id = SHOW_MORE_ID;
+    button.type = 'button';
+  }
+  button.textContent = mode === 'more' ? 'Afficher plus' : 'Afficher moins';
+  // Single-slot onclick (never addEventListener) so a reused button never
+  // accumulates stale listeners closing over an earlier sync's callback.
+  button.onclick = onClick;
+
+  if (button.parentElement !== container) {
+    container.appendChild(button);
+  }
 }
 
 export function formatViewerCount(viewers: number): string {

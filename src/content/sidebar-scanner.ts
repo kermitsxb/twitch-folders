@@ -69,6 +69,20 @@ export function findItemsWrapper(root: ParentNode): HTMLElement | null {
   return firstItem.closest<HTMLElement>(SELECTORS.itemsWrapper);
 }
 
+export function findShowMoreWrapper(root: ParentNode): HTMLElement | null {
+  const container = findFollowedSectionContainer(root);
+  if (!container) return null;
+  return container.querySelector<HTMLElement>(SELECTORS.showMoreWrapper);
+}
+
+export function findShowMoreButton(root: ParentNode): HTMLElement | null {
+  return findShowMoreWrapper(root)?.querySelector<HTMLElement>(SELECTORS.showMoreButton) ?? null;
+}
+
+export function findShowLessButton(root: ParentNode): HTMLElement | null {
+  return findShowMoreWrapper(root)?.querySelector<HTMLElement>(SELECTORS.showLessButton) ?? null;
+}
+
 function parseViewerCount(text: string): number | undefined {
   const cleaned = text
     .replace(new RegExp(`[${String.fromCharCode(160)}${String.fromCharCode(8239)}]`, 'g'), ' ')

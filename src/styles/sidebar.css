@@ -139,6 +139,31 @@
   background: #eb0400;
 }
 
+.twitch-folders-channel-offline-label {
+  flex-shrink: 0;
+  color: #adadb8;
+  font-size: 12px;
+}
+
+#twitch-folders-show-more {
+  display: block;
+  width: calc(100% - 8px);
+  margin: 4px 4px 0;
+  background: none;
+  border: none;
+  color: #bf94ff;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  padding: 4px 8px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+#twitch-folders-show-more:hover {
+  background: #26262c;
+}
+
 #twitch-folders-context-menu {
   z-index: 9999;
   background: #18181b;
