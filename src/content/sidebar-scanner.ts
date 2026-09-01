@@ -4,6 +4,10 @@ export const SELECTORS = {
   channelItem: 'a[data-test-selector="followed-channel"]',
   followedSection: '.side-nav-section',
   displayName: '[data-a-target="side-nav-title"]',
+  // Co-streaming (squad/together mode) cards, e.g. "Veqaj_ + 1", don't carry
+  // data-a-target="side-nav-title" at all — the name sits in a plain <p title>
+  // inside the metadata block instead. Used as a fallback below.
+  displayNameFallback: '[data-a-target="side-nav-card-metadata"] p[title]',
   game: '.side-nav-card__metadata p',
   viewerCount: '[data-a-target="side-nav-live-status"] [aria-hidden="true"]',
   avatar: 'img',
@@ -21,7 +25,9 @@ export function scanSidebar(root: ParentNode): ChannelInfo[] | null {
 
   const channels: ChannelInfo[] = [];
   for (const item of items) {
-    const nameEl = item.querySelector(SELECTORS.displayName);
+    const nameEl =
+      item.querySelector(SELECTORS.displayName) ??
+      item.querySelector(SELECTORS.displayNameFallback);
     if (!nameEl) continue;
 
     const href = item.getAttribute('href') ?? '';

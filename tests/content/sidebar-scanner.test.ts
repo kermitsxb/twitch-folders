@@ -73,6 +73,27 @@ describe('scanSidebar', () => {
     expect(channels?.[0].login).toBe('first');
   });
 
+  it('extracts the display name from a co-streaming (squad/together mode) channel card, which has no data-a-target="side-nav-title" element', () => {
+    document.body.innerHTML = `
+      <div class="side-nav-section" aria-label="Chaînes suivies">
+        <a href="/veqaj_" data-test-selector="followed-channel">
+          <div data-a-target="side-nav-card-metadata">
+            <div class="jCbWAu">
+              <p title="Veqaj_">Veqaj_</p>
+              <p title="Veqaj_"> + 1</p>
+              <p>Veqaj_ et 1 invité</p>
+            </div>
+          </div>
+        </a>
+      </div>
+    `;
+
+    const channels = scanSidebar(document);
+    expect(channels).not.toBeNull();
+    expect(channels).toHaveLength(1);
+    expect(channels?.[0]).toMatchObject({ login: 'veqaj_', displayName: 'Veqaj_' });
+  });
+
   it('parses a viewer count using a narrow no-break space (U+202F) before the k/m suffix', () => {
     document.body.innerHTML = `
       <div class="side-nav-section" aria-label="Chaînes suivies">
